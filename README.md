@@ -338,6 +338,41 @@ df_int = ev.eval_intent()                 # about 18 LLM calls, waits 13 s betwe
 - a dataset with ingredient quantities and units;
 - a login or per-session id for the chat UI.
 
+## Matbakhak AI backend: run, API, tests, status
+
+The app also has a FastAPI backend (login, pantry, recipes, cost, shopping, budget, meal plans, Business Mode, chat) for a UI to call.
+Full API reference: `docs/api.md`. Interactive docs when it runs: `/docs`.
+
+Run (needs `pip install -r requirements.txt`):
+
+```bash
+export RECIPE_REQUIRE_LOGIN=1
+export RECIPE_AUTH_SECRET=change-me        # tokens survive restarts only if this is set
+export RECIPE_DEV_MAIL=1                   # development: reset/verify links are returned, not emailed
+python -m uvicorn recipe_agent.api:get_app --factory --app-dir src --port 8000
+```
+
+On Windows PowerShell use `$env:RECIPE_REQUIRE_LOGIN="1"` instead of `export`.
+Real emails: set `RECIPE_SMTP_HOST`, `RECIPE_SMTP_PORT`, `RECIPE_SMTP_USER`, `RECIPE_SMTP_PASSWORD`, `RECIPE_SMTP_FROM`, `RECIPE_APP_URL` (see `docs/api.md`). Never commit them.
+`/chat` needs `GOOGLE_API_KEY`; every other endpoint works without it.
+
+Tests (offline, no network, no Gemini): `python -m pytest -q`. The full run takes a few minutes (474 tests at the time of writing).
+
+Done:
+- Accounts by email and password, password reset, optional email confirmation.
+- Pantry, recipe search and detail, cost, unit conversion, shopping list, budget check.
+- Meal plans with budget, allergies, replan and suggestions when recipes are short.
+- Business Mode: production plan, menu pricing with margin and suggested price, break-even.
+- One error format: `{"error": {"code", "message"}}`.
+
+Not done yet:
+- Saved shopping lists and saved Business menus.
+- Recipe filters (cheap, healthy, diet).
+- The chat does not use the meal planner yet.
+- PostgreSQL, a real SMTP provider, live Gemini, the Chroma index and a real uvicorn run were not tested here.
+- 44 ingredient lines have no price and 36 price groups are estimates; prices are shown as ranges with a label.
+- The UI.
+
 ## License
 
 See the `LICENSE` file.
