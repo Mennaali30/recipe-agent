@@ -123,5 +123,8 @@ When there are fewer safe recipes than meals, the call still answers 200 with th
 The only hard error left is 409 `conflict` when no recipe at all fits the allergies and limits.
 `POST /meal-plans/replan` body: `{"plan": [{"recipe_id": "egy:...", "meal_type": "lunch"}], "replace": [1, 4], "budget_egp": 300, "cheaper": false, "exclude": [], "use_pantry": false, "seed": 0}`. `replace` holds positions (0-based) or recipe ids. Only those meals change; the rest stay. `cheaper: true` only accepts cheaper replacements. Same response as `POST /meal-plans`. If no other recipe fits a meal, it stays unchanged (200) and a `no_other_recipe` suggestion says which position.
 
+### Chat and meal plans
+`POST /chat` now uses the same planner as `/meal-plans` when the user asks for a plan ("خطة وجبات", "خطة أسبوع", "meal plan", "غيري الخطة"). The answer is text: one line per meal with a price range, the total with its price label (market / approximate / rough), the budget verdict, repeats and suggestions. Saved allergies are always applied; allergies named in the message are applied to that plan only. If the user gives no size the chat asks "how many meals or days?". Days without meals per day means lunch only, and the answer says so. For structured data and buttons, the UI should call `POST /meal-plans`.
+
 ## Not in version 1 yet
-Saved shopping lists, recipe filters (cheap, healthy, diet), a saved menu/history for Business Mode, and the chat using the planner for meal plans. They will be added as new endpoints; existing ones will not change shape.
+Saved shopping lists, recipe filters (cheap, healthy, diet), a saved menu/history for Business Mode. They will be added as new endpoints; existing ones will not change shape.

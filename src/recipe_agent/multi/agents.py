@@ -11,7 +11,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
-from .tools import (PantryAdjustArgs, PantryDiscardArgs, BudgetArgs, BudgetItem, ConvertArgs, CostArgs, PantryChangeArgs, PantryEntry,
+from .tools import (MealPlanArgs, PantryAdjustArgs, PantryDiscardArgs, BudgetArgs, BudgetItem, ConvertArgs, CostArgs, PantryChangeArgs, PantryEntry,
                     PantryReadArgs, PantryUseArgs, ProductionArgs, RecipeRef, ShoppingArgs,
                     ShoppingRecipe, ToolContext, ToolRegistry, ToolResult, ProfileChangeArgs, ProfileClearArgs, EmptyArgs)
 from recipe_agent.price_range import label_text, range_text
@@ -19,7 +19,7 @@ from recipe_agent.services import ExtraExpense, ProfileUpdate
 
 log = logging.getLogger(__name__)
 
-Intent = Literal["recipes", "pantry", "cost", "shopping", "business", "budget", "profile"]
+Intent = Literal["recipes", "pantry", "cost", "shopping", "business", "budget", "profile", "mealplan"]
 
 
 # ---------------------------------------------------------------- routing
@@ -28,6 +28,7 @@ class RouteDecision(BaseModel):
     intents: list[Intent] = Field(
         min_length=1, max_length=2,
         description=("recipes: find / suggest dishes, meal plans, substitutions, allergies. "
+                     "mealplan: a plan of N meals or a week / several days of meals for the family. "
                      "pantry: add / use / list stock, expiry, low stock. "
                      "cost: price or cost per serving of a dish, unit conversion. "
                      "shopping: shopping list. "
@@ -46,6 +47,7 @@ to "ar" if the user wrote Arabic. If unsure, choose recipes."""
 
 _KW = [
     ("profile", r"احفظي|احفظ |افتكري|انسي|امسحي|بروفايل|profile|remember|forget|save my|حجم العيلة|عدد افراد|عدد أفراد|family size|تفضيلات|preferences|clear (my )?history|مسح المحادثة"),
+    ("mealplan", r"خطة (وجبات|اكل|أكل|الاكل|الأكل|اسبوع|أسبوع|الاسبوع|الأسبوع|اسبوعية|أسبوعية)|جدول (وجبات|اكل|أكل|الاكل|الأكل)|وجبات (الاسبوع|الأسبوع)|(اكل|أكل) (الاسبوع|الأسبوع)|(غيري|غير|بدلي|بدل) (ال)?خطة|(another|different|new|change the) (meal )?plan|meal ?plan|weekly (meal )?plan|plan (my |our )?(meals|week)|\d+[- ]days? (meal )?plan"),
     ("budget", r"ميزاني|budget"),
     ("business", r"انتاج|إنتاج|production|ربح|profit|margin|هامش|سعر البيع|selling price|اجهز \d+"),
     ("shopping", r"قايمة شراء|قائمة شراء|قايمه شراء|shopping list|اشتري|المطلوب شراءه|shopping"),
@@ -618,3 +620,81 @@ class ProfileAgent(Specialist):
                  "history_messages": tr(lang, "المحادثات", "chat history")}
         done = ", ".join(names[k] for k in res.data) if lang != "ar" else "، ".join(names[k] for k in res.data)
         result.answer = tr(lang, f"تمام، مسحت: {done}.", f"Done, deleted: {done}.")
+
+
+# ---------------------------------------------------------------- meal plan (Home users)
+class MealPlanRequest(BaseModel):
+    meals: Optional[int] = Field(default=None, description="Number of different meals wanted (1-21), if the user gives a number of meals.")
+    days: Optional[int] = Field(default=None, description="Number of days (1-7). A week is 7.")
+    meals_per_day: Optional[int] = Field(default=None, description="1 lunch only, 2 breakfast and dinner, 3 all three. Only if the user says.")
+    budget_egp: Optional[float] = Field(default=None, description="Budget in EGP for the whole plan, if given.")
+    exclude: list[str] = Field(default_factory=list, description="Foods or allergies to avoid, in English, only what the user names.")
+    max_minutes: Optional[int] = Field(default=None, description="Time limit per meal in minutes, if given.")
+    other_plan: bool = Field(default=False, description="True if the user asks for a different plan than before.")
+
+
+_MT_AR = {"breakfast": "فطار", "lunch": "غدا", "dinner": "عشا", "meal": "وجبة"}
+_MT_EN = {"breakfast": "breakfast", "lunch": "lunch", "dinner": "dinner", "meal": "meal"}
+
+
+class MealPlanAgent(Specialist):
+    name = "mealplan"
+    tools = {"meal_plan"}
+    schema = MealPlanRequest
+    prompt = ("Extract a meal-plan request: how many meals, or how many days (a week is 7) and meals per day, "
+              "a budget in EGP, foods to avoid (English), a time limit per meal. Leave anything the user did "
+              "not say empty. other_plan is true only if they ask for a different plan.")
+
+    def handle(self, a: MealPlanRequest, lang, ctx, result):
+        if a.meals is None and a.days is None:
+            result.needs_input = True
+            result.answer = tr(lang, "عايزة خطة لكام وجبة أو كام يوم؟ (مثلا ٥ وجبات أو أسبوع)",
+                               "How many meals or days should the plan cover? (for example 5 meals or a week)")
+            return
+        assumed_lunch = a.meals is None and a.meals_per_day is None
+        args = MealPlanArgs(meals=a.meals, days=None if a.meals is not None else a.days,
+                            meals_per_day=None if a.meals is not None else a.meals_per_day,
+                            budget_egp=a.budget_egp, exclude=a.exclude, max_minutes=a.max_minutes,
+                            seed=(len(ctx.history or []) + 1) if a.other_plan else 0)
+        res = self.call("meal_plan", args, ctx, result)
+        if not res.ok:
+            if res.error_code == "no_plan":
+                result.ok = False
+                result.answer = tr(lang, "مفيش وصفات بتناسب الحساسية والشروط دي، فمقدرش أعمل خطة. جربي تشيلي حد الوقت أو أحد الاستثناءات.",
+                                   "No recipe fits your allergies and limits, so I cannot make a plan. Try removing the time limit or one of the exclusions.")
+                return
+            return self.fail(res, lang, result)
+        result.data = res.data
+        result.answer = format_meal_plan(res.data, lang, assumed_lunch)
+
+
+def format_meal_plan(p, lang, assumed_lunch=False) -> str:
+    mt = _MT_AR if lang == "ar" else _MT_EN
+    out = [tr(lang, f"خطة {len(p['meals'])} وجبة (الوجبة = فرد واحد):", f"Plan for {len(p['meals'])} meals (one meal = one serving):")]
+    for m in p["meals"]:
+        where = ""
+        if m["meal_type"] != "meal":
+            where = f"{tr(lang, 'يوم', 'day')} {m['day']} {mt[m['meal_type']]}: "
+        rep = tr(lang, " (مكررة)", " (repeat)") if m.get("repeat") else ""
+        price = range_text(m["cost_low_egp"], m["cost_high_egp"], lang)
+        out.append(f"- {where}{m['name']}{rep}: {price}")
+    rng = {"label_key": p.get("price_label") or "rough", "stale": False}
+    total = f"{range_text(p['total_low_egp'], p['total_high_egp'], lang)} ({label_text(rng, lang)})"
+    out.append("\n" + tr(lang, f"الإجمالي: {total}", f"Total: {total}"))
+    if p.get("budget_egp") is not None:
+        st = p.get("budget_status")
+        out.append({"within_budget": tr(lang, "داخل الميزانية حتى بأعلى سعر.", "Within your budget even at the high end."),
+                    "might_exceed": tr(lang, "ممكن تعدي الميزانية لو الأسعار عند أعلى حد.", "It might go over your budget if prices are at the high end."),
+                    "over_budget": tr(lang, "أرخص خطة متاحة لسه فوق الميزانية.", "The cheapest plan available is still over your budget.")}.get(st, ""))
+    if p.get("partial_cost"):
+        out.append(tr(lang, "بعض الوصفات فيها مكونات من غير سعر، فالسعر الحقيقي ممكن يكون أعلى: " + "، ".join(p["partial_cost_recipes"]),
+                      "Some recipes have unpriced ingredients, so the real cost may be higher: " + ", ".join(p["partial_cost_recipes"])))
+    if p.get("applied_exclusions"):
+        out.append(tr(lang, "استبعدت: " + "، ".join(p["applied_exclusions"]), "Left out: " + ", ".join(p["applied_exclusions"])))
+    for t in p.get("suggestions") or []:
+        out.append(t["message_ar" if lang == "ar" else "message_en"])
+    if assumed_lunch:
+        out.append(tr(lang, "افترضت وجبة واحدة في اليوم (الغدا). قوليلي لو عايزة فطار وعشا كمان.",
+                      "I assumed one meal a day (lunch). Tell me if you also want breakfast and dinner."))
+    out.append(tr(lang, "الأسعار تقريبية، والأرقام من بيانات الأسعار عندنا.", "Prices are approximate, from our price data."))
+    return "\n".join(x for x in out if x)

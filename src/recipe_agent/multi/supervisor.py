@@ -13,7 +13,7 @@ from typing import Optional, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from .agents import (tool_failure_text, tr, AgentResult, BudgetAgent, BusinessAgent, CostAgent, PantryAgent, RecipesAgent,
-                     ROUTER_PROMPT, RouteDecision, ShoppingAgent, ProfileAgent, keyword_route, keyword_topics, with_context)
+                     ROUTER_PROMPT, RouteDecision, ShoppingAgent, ProfileAgent, MealPlanAgent, keyword_route, keyword_topics, with_context)
 from recipe_agent.services import ApprovalService, HistoryService, is_no, is_yes
 
 from .llm import llm_extract
@@ -22,7 +22,7 @@ from .tools import ToolContext, build_registry
 log = logging.getLogger(__name__)
 
 HISTORY_TURNS = 6
-NODES = ["recipes", "pantry", "cost", "shopping", "business", "budget", "profile"]
+NODES = ["recipes", "pantry", "cost", "shopping", "business", "budget", "profile", "mealplan"]
 
 
 class SupState(TypedDict, total=False):
@@ -59,6 +59,7 @@ def build_supervisor(extract=None, session_factory=None, store_loader=None, reci
         "business": BusinessAgent(registry, extract),
         "budget": BudgetAgent(registry, extract),
         "profile": ProfileAgent(registry, extract),
+        "mealplan": MealPlanAgent(registry, extract),
     }
 
     def make_ctx(state):

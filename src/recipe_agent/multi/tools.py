@@ -63,6 +63,16 @@ class ProductionArgs(BaseModel):
     use_pantry: bool = False
 
 
+class MealPlanArgs(BaseModel):
+    meals: Optional[int] = Field(default=None, ge=1, le=21, description="N different meals, one serving each")
+    days: Optional[int] = Field(default=None, ge=1, le=7)
+    meals_per_day: Optional[int] = Field(default=None, ge=1, le=3)
+    budget_egp: Optional[float] = Field(default=None, ge=0)
+    exclude: list[str] = Field(default_factory=list, max_length=30)
+    max_minutes: Optional[int] = Field(default=None, ge=1, le=600)
+    seed: int = Field(default=0, ge=0, le=100000)
+
+
 class BudgetItem(BaseModel):
     recipe: RecipeRef
     meals: float = Field(gt=0)
@@ -326,6 +336,36 @@ def t_production(ctx, a: ProductionArgs):
     return {"plan": plan, "suggested_price_egp": suggested, "target_margin_pct": a.target_margin_pct}
 
 
+_LABEL_RANK = {"market": 0, "approx": 1, "rough": 2}
+
+
+def t_meal_plan(ctx, a: MealPlanArgs):
+    """Meal plan from the planner. Saved allergies are always applied; allergies named in this message
+    (found by code) and the extra exclusions apply to this plan only. No LLM."""
+    from recipe_agent import allergy, egypt_store
+    from recipe_agent import memory as default_memory
+    from recipe_agent.services import mealplan
+    mem = ctx.memory or default_memory
+    try:
+        saved = list(mem.get_exclusions(ctx.user_id))
+    except Exception:
+        raise ToolError("failed", "saved allergies could not be read, so no plan is made")
+    asked = [x.strip() for x in a.exclude if x.strip()]
+    from_text = list(allergy.extract_allergies(ctx.message or ""))
+    excl = list(dict.fromkeys([*saved, *from_text, *asked]))
+    try:
+        plan = mealplan.make_plan(meals=a.meals, days=a.days, meals_per_day=a.meals_per_day, budget_egp=a.budget_egp,
+                                  exclude=excl, max_minutes=a.max_minutes, seed=a.seed, lang="ar",
+                                  relaxable=[x for x in [*from_text, *asked] if x not in saved])
+    except mealplan.PlanError as exc:
+        raise ToolError("bad_args" if exc.code == "bad_args" else "no_plan", str(exc))
+    entries = egypt_store.load_store()["entries"]
+    labels = [(entries[m["recipe_id"]]["cost"].get("price_label") or "rough") for m in plan["meals"]]
+    plan["price_label"] = max(labels, key=lambda k: _LABEL_RANK.get(k, 2)) if labels else None
+    plan["applied_exclusions"] = excl
+    return plan
+
+
 def t_budget(ctx, a: BudgetArgs):
     items = [(resolve_recipe(ctx, i.recipe), i.meals) for i in a.items]
     return check_budget(items, a.budget_egp, stock=_stock(ctx, a.use_pantry))
@@ -489,6 +529,7 @@ def _base_registry() -> ToolRegistry:
         ToolSpec("recipe_cost", "Cost and cost per serving of a recipe, with optional extra expenses.", CostArgs, t_cost),
         ToolSpec("shopping_list", "Merged shopping list, minus the pantry, grouped, with estimated cost.", ShoppingArgs, t_shopping),
         ToolSpec("production_plan", "Scale a recipe to N meals: cost, revenue, profit, margin.", ProductionArgs, t_production),
+        ToolSpec("meal_plan", "Plan N meals or a week of meals from the Egyptian recipes, with a price range.", MealPlanArgs, t_meal_plan),
         ToolSpec("budget_check", "Check recipes against a budget in EGP.", BudgetArgs, t_budget),
         ToolSpec("pantry_add", "Add stock to the user's pantry.", PantryChangeArgs, t_pantry_add, writes=True),
         ToolSpec("pantry_use", "Take stock out of the pantry (fails without changes if not enough).", PantryUseArgs, t_pantry_use, writes=True),

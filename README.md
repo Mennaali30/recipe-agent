@@ -356,19 +356,19 @@ On Windows PowerShell use `$env:RECIPE_REQUIRE_LOGIN="1"` instead of `export`.
 Real emails: set `RECIPE_SMTP_HOST`, `RECIPE_SMTP_PORT`, `RECIPE_SMTP_USER`, `RECIPE_SMTP_PASSWORD`, `RECIPE_SMTP_FROM`, `RECIPE_APP_URL` (see `docs/api.md`). Never commit them.
 `/chat` needs `GOOGLE_API_KEY`; every other endpoint works without it.
 
-Tests (offline, no network, no Gemini): `python -m pytest -q`. The full run takes a few minutes (474 tests at the time of writing).
+Tests (offline, no network, no Gemini): `python -m pytest -q`. The full run takes a few minutes (487 tests at the time of writing).
 
 Done:
 - Accounts by email and password, password reset, optional email confirmation.
 - Pantry, recipe search and detail, cost, unit conversion, shopping list, budget check.
 - Meal plans with budget, allergies, replan and suggestions when recipes are short.
 - Business Mode: production plan, menu pricing with margin and suggested price, break-even.
+- The chat answers meal-plan requests with the planner (same plans as `/meal-plans`).
 - One error format: `{"error": {"code", "message"}}`.
 
 Not done yet:
 - Saved shopping lists and saved Business menus.
 - Recipe filters (cheap, healthy, diet).
-- The chat does not use the meal planner yet.
 - PostgreSQL, a real SMTP provider, live Gemini, the Chroma index and a real uvicorn run were not tested here.
 - 44 ingredient lines have no price and 36 price groups are estimates; prices are shown as ranges with a label.
 - The UI.
