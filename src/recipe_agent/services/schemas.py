@@ -178,3 +178,52 @@ class BudgetCheck(BaseModel):
     status: Status = "unknown"
     note: str = ""
     currency: str = "EGP"
+
+
+class MenuLine(BaseModel):
+    """One dish in a business menu: its batch cost and, when a price is given, its margin."""
+    recipe: str
+    meals: int
+    scale_factor: Optional[float] = None
+    cost_egp: Optional[float] = None
+    cost_per_meal_egp: Optional[float] = None
+    selling_price_per_meal_egp: Optional[float] = None
+    revenue_egp: Optional[float] = None
+    gross_profit_egp: Optional[float] = None
+    margin_pct: Optional[float] = None
+    suggested_price_egp: Optional[float] = None      # lowest price for the target margin
+    cost_complete: bool = False
+    unpriced: list[str] = Field(default_factory=list)
+    status: Status = "unknown"
+    notes: list[str] = Field(default_factory=list)
+
+
+class BreakEven(BaseModel):
+    """Fixed costs divided by what one meal leaves over its cost."""
+    fixed_costs_egp: float
+    contribution_per_meal_egp: Optional[float] = None
+    meals_needed: Optional[int] = None
+    note: str = ""
+    currency: str = "EGP"
+
+
+class BusinessPlan(BaseModel):
+    """A menu of several dishes cooked for N meals each: batch cost, revenue, margin, break-even."""
+    meals: int
+    menu: list[MenuLine] = Field(default_factory=list)
+    ingredient_cost_egp: Optional[float] = None
+    extras_egp: float = 0.0
+    total_cost_egp: Optional[float] = None
+    cost_per_meal_egp: Optional[float] = None
+    priced_meals: int = 0                             # meals that have a selling price
+    revenue_egp: Optional[float] = None
+    gross_profit_egp: Optional[float] = None
+    margin_pct: Optional[float] = None
+    cost_complete: bool = False
+    unpriced: list[str] = Field(default_factory=list)
+    status: Status = "unknown"
+    target_margin_pct: Optional[float] = None
+    break_even: Optional[BreakEven] = None
+    shopping: Optional[ShoppingList] = None
+    notes: list[str] = Field(default_factory=list)
+    currency: str = "EGP"

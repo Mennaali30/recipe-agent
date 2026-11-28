@@ -16,7 +16,8 @@ from recipe_agent import egypt_store, tools as recipe_tools
 from recipe_agent.multi.tools import (RecipeRef, ShoppingRecipe, BudgetArgs, ConvertArgs, CostArgs, EmptyArgs, PantryAdjustArgs,
                                       PantryChangeArgs, PantryDiscardArgs, PantryReadArgs, PantryUseArgs,
                                       ProductionArgs, ShoppingArgs, ToolContext, build_registry)
-from recipe_agent.services import ApprovalService, mealplan
+from recipe_agent.multi.tools import ToolError, resolve_recipe
+from recipe_agent.services import ApprovalService, ExtraExpense, PantryService, business, mealplan
 
 log = logging.getLogger(__name__)
 STATUS = {"bad_args": 422, "unit": 422, "not_found": 404, "ambiguous": 409, "insufficient_stock": 409,
@@ -50,6 +51,26 @@ class ReplanIn(BaseModel):
     seed: int = Field(default=0, ge=0, le=100000)
     cheaper: bool = False
     lang: str = Field(default="ar", pattern="^(ar|en)$")
+
+
+class MenuItemIn(BaseModel):
+    recipe: RecipeRef
+    meals: int = Field(gt=0, le=10000, description="how many meals of this dish")
+    selling_price_per_meal: Optional[float] = Field(default=None, ge=0, description="leave empty if not sold")
+
+
+class BusinessPlanIn(BaseModel):
+    items: list[MenuItemIn] = Field(min_length=1, max_length=50)
+    target_margin_pct: Optional[float] = Field(default=None, ge=0, lt=100, description="gives a suggested price per dish")
+    extra_expenses: list[ExtraExpense] = Field(default_factory=list, max_length=20)
+    fixed_costs_egp: float = Field(default=0, ge=0, description="rent, equipment... for the break-even")
+    use_pantry: bool = False
+
+
+class BreakEvenIn(BaseModel):
+    fixed_costs_egp: float = Field(ge=0)
+    selling_price_per_meal: float = Field(ge=0)
+    cost_per_meal_egp: float = Field(ge=0)
 
 
 def build_router(who, session_factory, memory=None, registry=None, auth=None, today=None) -> APIRouter:
@@ -134,6 +155,47 @@ def build_router(who, session_factory, memory=None, registry=None, auth=None, to
     @router.post("/business/production-plan")
     def production_plan(body: ProductionArgs, uid: str = Depends(user_dep)):
         return run("production_plan", body, uid)
+
+    def stock_for(uid, use_pantry):
+        if not use_pantry:
+            return None
+        with sf()() as s:
+            return PantryService(s).stock_map(uid)
+
+    @router.post("/business/plan")
+    def business_plan(body: BusinessPlanIn, uid: str = Depends(user_dep)):
+        """A whole menu priced as one run: batch cost per dish, totals, margin, break-even, shopping list."""
+        ctx = ctx_for(uid)
+        items = []
+        for it in body.items:
+            try:
+                items.append((resolve_recipe(ctx, it.recipe), it.meals, it.selling_price_per_meal))
+            except ToolError as exc:
+                e = HTTPException(STATUS.get(exc.code, 400), str(exc))
+                if exc.candidates:
+                    e.candidates = jsonable_encoder(exc.candidates)
+                raise e from exc
+        try:
+            plan = business.plan_business(items, target_margin_pct=body.target_margin_pct,
+                                          extra_expenses=body.extra_expenses,
+                                          fixed_costs_egp=body.fixed_costs_egp,
+                                          stock=stock_for(uid, body.use_pantry))
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        out = plan.model_dump()
+        for row, sent in zip(out["menu"], body.items):      # echo what the client asked for
+            row["recipe_id"] = sent.recipe.recipe_id
+            row["asked_name"] = sent.recipe.name
+        return jsonable_encoder(out)
+
+    @router.post("/business/break-even")
+    def business_break_even(body: BreakEvenIn, uid: str = Depends(user_dep)):
+        """What-if: meals needed to cover fixed costs, from a price and a cost per meal."""
+        try:
+            return jsonable_encoder(business.break_even(body.fixed_costs_egp, body.selling_price_per_meal,
+                                                        body.cost_per_meal_egp))
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
 
     # ---------------- recipes (the user's saved allergies are ALWAYS applied) ----------------
     @router.get("/recipes/search")

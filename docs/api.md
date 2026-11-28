@@ -94,7 +94,22 @@ A recipe is `{"recipe_id": "egy:fah-096"}` or `{"name": "كشري"}` (409 with `
 | `POST /shopping` | `{"recipes": [{"recipe": R, "meals": 2}], "use_pantry": true}` |
 | `POST /budget/check` | `{"items": [{"recipe": R, "meals": 2}], "budget_egp": 300, "use_pantry": false}` -> verdict `within_budget` / `over_budget` / `unknown` (unknown = some prices missing) |
 | `POST /business/production-plan` | `{"recipe": R, "meals": 20, "selling_price_per_meal": 60, "extra_expenses": [], "target_margin_pct": 30}` -> cost, revenue, profit, margin, suggested price |
+| `POST /business/plan` | a whole menu priced as one run: `{"items": [{"recipe": R, "meals": 20, "selling_price_per_meal": 60}], "target_margin_pct": 30, "extra_expenses": [], "fixed_costs_egp": 1500, "use_pantry": false}` |
+| `POST /business/break-even` | `{"fixed_costs_egp": 1500, "selling_price_per_meal": 50, "cost_per_meal_egp": 40}` -> meals needed |
 Prices that are not known stay unknown: they are listed, never guessed.
+
+### Business Mode: a menu, its price, its break-even
+`POST /business/plan` prices several dishes cooked in one run. `items` holds 1-50 dishes, each `{"recipe": R, "meals": N, "selling_price_per_meal": P}`; `P` is left out for a dish you do not sell (or have not priced yet).
+`extra_expenses` are counted once for the whole menu: `{"name": "packaging", "amount_egp": 3, "basis": "per_meal"}` is 3 x every meal in the menu, `{"basis": "fixed"}` is counted once.
+Response:
+`{"meals", "menu": [{"recipe", "recipe_id", "asked_name", "meals", "scale_factor", "cost_egp", "cost_per_meal_egp", "selling_price_per_meal_egp", "revenue_egp", "gross_profit_egp", "margin_pct", "suggested_price_egp", "cost_complete", "unpriced", "status", "notes"}], "ingredient_cost_egp", "extras_egp", "total_cost_egp", "cost_per_meal_egp", "priced_meals", "revenue_egp", "gross_profit_egp", "margin_pct", "cost_complete", "unpriced", "status", "target_margin_pct", "break_even", "shopping", "notes", "currency": "EGP"}`.
+- `suggested_price_egp` is the lowest price that gives `target_margin_pct` for that dish. `margin_pct` is gross margin as a percent of the selling price.
+- A dish's own `gross_profit_egp` and `margin_pct` are before the extra expenses; the menu totals include them (a `notes` line says so).
+- A dish with no servings, or with an ingredient that has no price, is still listed with `cost_egp: null`. The menu then reports `cost_complete: false`, `total_cost_egp` covers the priced dishes only, and `gross_profit_egp` and `margin_pct` are `null` (a profit on a partial cost would be too high). Revenue is still shown for the meals that have a price (`priced_meals`).
+- `break_even` is present only when `fixed_costs_egp` > 0: `{"fixed_costs_egp", "contribution_per_meal_egp", "meals_needed", "note"}`. `meals_needed` is `fixed costs / (average price - average cost per meal)`, rounded up; it is `null` with a `note` when the price does not cover the cost, or when the cost is incomplete. Nothing is guessed.
+- `shopping` is the list for the whole menu (`same as POST /shopping`) when `use_pantry` is true, else `null`.
+- Business endpoints do not apply your saved allergies: a menu is food you sell to customers, not food you eat. Recipe search and meal plans still always apply them.
+`POST /business/break-even` is the what-if without recipes: give a price and a cost per meal and it says how many meals cover the fixed costs. Same `break_even` object. 422 `invalid_request` for a negative number.
 
 ### Meal plans
 A meal is one serving. Same input + same `seed` = same plan. Saved allergies are always applied. Recipes with a large unpriced part or unknown servings are never used, so a plan's price is never far too low.
@@ -109,4 +124,4 @@ The only hard error left is 409 `conflict` when no recipe at all fits the allerg
 `POST /meal-plans/replan` body: `{"plan": [{"recipe_id": "egy:...", "meal_type": "lunch"}], "replace": [1, 4], "budget_egp": 300, "cheaper": false, "exclude": [], "use_pantry": false, "seed": 0}`. `replace` holds positions (0-based) or recipe ids. Only those meals change; the rest stay. `cheaper: true` only accepts cheaper replacements. Same response as `POST /meal-plans`. If no other recipe fits a meal, it stays unchanged (200) and a `no_other_recipe` suggestion says which position.
 
 ## Not in version 1 yet
-Business Mode beyond the production plan, saved shopping lists, recipe filters (cheap, healthy, diet). They will be added as new endpoints; existing ones will not change shape.
+Saved shopping lists, recipe filters (cheap, healthy, diet), a saved menu/history for Business Mode, and the chat using the planner for meal plans. They will be added as new endpoints; existing ones will not change shape.
