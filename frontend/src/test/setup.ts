@@ -1,11 +1,18 @@
 import '@testing-library/jest-dom/vitest'
-import { afterEach, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, vi } from 'vitest'
 import { cleanup } from '@testing-library/react'
+import { server } from '@/mocks/server'
+import { db } from '@/mocks/db'
 
+// Mock API for every test. A request with no handler fails the test.
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => {
   cleanup()
+  server.resetHandlers()
   localStorage.clear()
+  db.reset()
 })
+afterAll(() => server.close())
 
 // jsdom has no matchMedia
 if (!window.matchMedia) {

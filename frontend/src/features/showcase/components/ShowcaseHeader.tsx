@@ -1,4 +1,5 @@
 import { Logo } from '@/components/ui'
+import { UserMenu } from '@/features/auth'
 import { BackdropPicker } from '@/features/backdrop'
 import { ThemeToggle } from '@/features/theme'
 
@@ -8,8 +9,9 @@ export function ShowcaseHeader() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Logo />
         <div className="flex items-center gap-2.5">
-          <BackdropPicker />
+          <BackdropPicker className="hidden sm:flex" />
           <ThemeToggle />
+          <UserMenu />
         </div>
       </div>
     </header>
