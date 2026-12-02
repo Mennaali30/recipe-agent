@@ -4,6 +4,7 @@ import { AppShell } from '@/features/shell'
 import { RootLayout } from './RootLayout'
 import {
   AuthLayout,
+  BusinessPage,
   ChatPage,
   ComingSoonPage,
   ForgotPasswordPage,
@@ -57,7 +58,7 @@ export const router = createBrowserRouter([
               { path: 'recipes/:recipeId', element: <RecipeDetailPage /> },
               { path: 'pantry', element: <PantryPage /> },
               { path: 'meal-plans', element: <MealPlansPage /> },
-              { path: 'business', element: <ComingSoonPage /> },
+              { path: 'business', element: <BusinessPage /> },
               { path: 'profile', element: <ComingSoonPage /> },
             ],
           },

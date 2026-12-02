@@ -5,6 +5,7 @@ import { server } from '@/mocks/server'
 import { db } from '@/mocks/db'
 import { resetMockStores } from '@/mocks/handlers'
 import { useMealPlanStore } from '@/features/meal-plans/mealPlanStore'
+import { useBusinessStore } from '@/features/business/businessStore'
 
 // Mock API for every test. A request with no handler fails the test.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
@@ -15,6 +16,7 @@ afterEach(() => {
   db.reset()
   resetMockStores()
   useMealPlanStore.setState({ byUser: {} })
+  useBusinessStore.setState({ byUser: {} })
 })
 afterAll(() => server.close())
 
