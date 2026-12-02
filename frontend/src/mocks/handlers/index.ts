@@ -6,6 +6,7 @@ import { authHandlers } from './auth'
 import { chatHandlers } from './chat'
 import { pantryHandlers, resetPantries } from './pantry'
 import { profileHandlers, resetProfiles } from './profile'
+import { recipeHandlers } from './recipes'
 
 const health = http.get(api('/health'), () =>
   HttpResponse.json<HealthOut>({ status: 'ok', api_version: '1' }),
@@ -18,6 +19,7 @@ export const handlers = [
   ...pantryHandlers,
   ...profileHandlers,
   ...chatHandlers,
+  ...recipeHandlers,
 ]
 
 /** tests: forget every per-user mock store */
