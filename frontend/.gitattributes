@@ -1,0 +1,7 @@
+# Keep LF everywhere so Prettier and the CI see the same files on every OS.
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.jpg binary
+*.woff binary
+*.woff2 binary
