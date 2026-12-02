@@ -8,6 +8,14 @@ export const pantryKeys = {
   lowStock: () => [...pantryKeys.all, 'low-stock'] as const,
 }
 
+/** Everything in the pantry (in stock), sorted by name. */
+export function usePantryList() {
+  return useQuery({
+    queryKey: pantryKeys.list(),
+    queryFn: ({ signal }) => pantryApi.list(signal),
+  })
+}
+
 /** Items that expired, and items that expire within `withinDays` days. */
 export function usePantryExpiring(withinDays = 3) {
   return useQuery({

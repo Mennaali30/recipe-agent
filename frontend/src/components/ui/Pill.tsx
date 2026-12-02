@@ -1,7 +1,8 @@
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/cn'
 
-export type PillTone = 'neutral' | 'ok' | 'warn' | 'bad' | 'brand' | 'have' | 'missing'
+export type PillTone =
+  'neutral' | 'subtle' | 'ok' | 'warn' | 'bad' | 'brand' | 'have' | 'missing' | 'onPhoto'
 
 type PillProps = ComponentProps<'span'> & {
   tone?: PillTone
@@ -9,6 +10,10 @@ type PillProps = ComponentProps<'span'> & {
 
 const TONES: Record<PillTone, string> = {
   neutral: 'bg-surface text-fg',
+  /** quieter grey chip on a card surface */
+  subtle: 'bg-surface-2 text-fg',
+  /** on top of a dark food photo (hero) */
+  onPhoto: 'bg-white/15 text-[#FFF5E6] backdrop-blur-sm',
   ok: 'bg-ok/15 text-ok',
   warn: 'bg-warn/16 text-warn',
   bad: 'bg-bad/15 text-bad',

@@ -10,6 +10,8 @@ import {
   HomePage,
   LoginPage,
   NotFoundPage,
+  RecipeDetailPage,
+  RecipesPage,
   RegisterPage,
   ResetPasswordPage,
   VerifyEmailPage,
@@ -49,7 +51,8 @@ export const router = createBrowserRouter([
               { index: true, element: <HomePage /> },
               // replaced one by one by the real pages
               { path: 'chat', element: <ChatPage /> },
-              { path: 'recipes', element: <ComingSoonPage /> },
+              { path: 'recipes', element: <RecipesPage /> },
+              { path: 'recipes/:recipeId', element: <RecipeDetailPage /> },
               { path: 'pantry', element: <ComingSoonPage /> },
               { path: 'meal-plans', element: <ComingSoonPage /> },
               { path: 'business', element: <ComingSoonPage /> },

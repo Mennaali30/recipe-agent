@@ -22,6 +22,11 @@ export const HomePage = lazy(() =>
 export const ChatPage = lazy(() =>
   import('@/features/chat/pages').then((m) => ({ default: m.ChatPage })),
 )
+const recipePages = () => import('@/features/recipes/pages')
+export const RecipesPage = lazy(() => recipePages().then((m) => ({ default: m.RecipesPage })))
+export const RecipeDetailPage = lazy(() =>
+  recipePages().then((m) => ({ default: m.RecipeDetailPage })),
+)
 /** Areas not built yet. Each one is replaced by its real page in its own feature branch. */
 export const ComingSoonPage = lazy(() =>
   import('@/features/shell/pages').then((m) => ({ default: m.ComingSoonPage })),
