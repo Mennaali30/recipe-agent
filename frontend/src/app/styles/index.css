@@ -41,6 +41,17 @@
 
   --mk-shadow: 0 1px 2px rgb(60 40 10 / 0.06), 0 10px 30px -10px rgb(60 40 10 / 0.18);
 
+  /* fridge (pantry page) */
+  --mk-shell-a: #eceeef;
+  --mk-shell-b: #d3d8db;
+  --mk-in-a: #fbfdfe;
+  --mk-in-b: #e4eef3;
+  --mk-frost: #dcebf3;
+  --mk-glass: rgb(255 255 255 / 0.55);
+  --mk-led: rgb(255 255 255 / 0.95);
+  --mk-wood-a: #b98552;
+  --mk-wood-b: #8e5f35;
+
   color-scheme: light;
 }
 
@@ -64,6 +75,16 @@
   --mk-veil: 70%;
 
   --mk-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 34px -10px rgb(0 0 0 / 0.65);
+
+  --mk-shell-a: #3a4045;
+  --mk-shell-b: #272c30;
+  --mk-in-a: #22313a;
+  --mk-in-b: #18232b;
+  --mk-frost: #2a3b47;
+  --mk-glass: rgb(190 225 245 / 0.12);
+  --mk-led: rgb(200 235 255 / 0.7);
+  --mk-wood-a: #7a5532;
+  --mk-wood-b: #553a22;
 
   color-scheme: dark;
 }
@@ -159,6 +180,21 @@
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Fridge door swings open once when the pantry page opens. */
+@keyframes door-open {
+  from {
+    transform: perspective(1400px) rotateY(-55deg);
+  }
+  to {
+    transform: perspective(1400px) rotateY(-14deg);
+  }
+}
+@utility fridge-door {
+  transform-origin: left center;
+  transform: perspective(1400px) rotateY(-14deg);
+  animation: door-open 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 /* Progress bar on the active background thumbnail. */
