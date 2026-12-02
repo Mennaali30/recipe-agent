@@ -3,6 +3,29 @@
 React 19 + TypeScript + Vite + Tailwind v4, Arabic (RTL) first. It talks to the FastAPI backend
 (branch `chat-planner`, see `docs/api.md` there).
 
+## What's in it
+
+| Page          | Route                                                                         | What it does                                                                    |
+| ------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Auth          | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email` | accounts, password reset, email confirmation                                    |
+| Home          | `/`                                                                           | greeting, quick actions, pantry alerts, saved allergies                         |
+| Ask Matbakhak | `/chat`                                                                       | chat with the assistant; it can add to or use from the pantry after you confirm |
+| Recipes       | `/recipes`, `/recipes/:id`                                                    | search by ingredients or name; detail with steps, cost and what you're missing  |
+| My kitchen    | `/pantry`                                                                     | an interactive fridge (freezer, shelves, door, crisper) + cupboard, or a list   |
+| Meal plan     | `/meal-plans`                                                                 | a week within a budget, swap one meal, one shopping list                        |
+| Business mode | `/business`                                                                   | menu pricing, margins, revenue/cost chart, break-even with a what-if            |
+| My account    | `/profile`                                                                    | password, allergies, kitchen preferences, clear history / reset                 |
+
+Light and dark themes, rotating food photos (smaller files on phones), RTL throughout.
+
+## Quality
+
+- 91 tests (Vitest + Testing Library) over every page's main flows.
+- Every page checked with axe-core (WCAG 2.1 AA) in light and dark, empty and with content.
+  Text colours use separate `*-ink` shades that reach 4.5:1 on light surfaces.
+- Keyboard: skip link, visible focus everywhere, dialogs trap focus and close on Escape.
+- No sideways scroll on a 375px phone.
+
 ## Run it
 
 You need the backend running on port 8000, then the frontend on port 5173.
