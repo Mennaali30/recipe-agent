@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="مطبخك: اطبخ من اللي عندك، وبالجنيه اللي معاك." />
+    <meta name="theme-color" content="#FAF5EC" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15110D" media="(prefers-color-scheme: dark)" />
+    <title>مطبخك</title>
+    <script>
+      // Apply the saved theme before React renders, so the page never flashes the wrong theme.
+      ;(function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem('mk.theme') || '{}')
+          var pref = (saved.state && saved.state.preference) || 'system'
+          var dark =
+            pref === 'dark' ||
+            (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light'
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
