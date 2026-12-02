@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { cn } from '@/lib/cn'
 import { useBackdropStore } from './backdropStore'
 import { BACKDROPS } from './backgrounds'
@@ -17,14 +18,19 @@ export function PhotoLayers({ dim }: PhotoLayersProps) {
           key={b.key}
           aria-hidden
           className={cn(
-            'absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-[1800ms] ease-out',
+            'absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-1800 ease-out',
+            // phones get the 1080px file; the browser only downloads the image its rule matches
+            'bg-(image:--bg-small) md:bg-(image:--bg-large)',
             i === index ? 'animate-kenburns opacity-100' : 'opacity-0',
           )}
-          style={{
-            backgroundImage: `url(${b.src})`,
-            transform: b.flip ? 'scaleX(-1)' : undefined,
-            filter: `brightness(${dim}) saturate(0.92)`,
-          }}
+          style={
+            {
+              '--bg-small': `url(${b.small})`,
+              '--bg-large': `url(${b.src})`,
+              transform: b.flip ? 'scaleX(-1)' : undefined,
+              filter: `brightness(${dim}) saturate(0.92)`,
+            } as CSSProperties
+          }
         />
       ))}
     </>

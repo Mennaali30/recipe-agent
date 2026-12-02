@@ -28,7 +28,7 @@ export function BackdropPicker({ className }: { className?: string }) {
               'relative size-7 overflow-hidden rounded-full border-2 bg-cover bg-center transition hover:scale-110',
               active ? 'border-primary' : 'border-transparent',
             )}
-            style={{ backgroundImage: `url(${b.src})` }}
+            style={{ backgroundImage: `url(${b.thumb})` }}
           >
             {active && (
               <span
