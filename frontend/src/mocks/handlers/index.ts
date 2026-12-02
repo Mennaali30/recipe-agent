@@ -1,7 +1,9 @@
 import { http, HttpResponse } from 'msw'
 import type { HealthOut } from '@/types/api'
+import { resetChatStores } from '../data/history'
 import { api } from '../utils'
 import { authHandlers } from './auth'
+import { chatHandlers } from './chat'
 import { pantryHandlers, resetPantries } from './pantry'
 import { profileHandlers, resetProfiles } from './profile'
 
@@ -10,10 +12,17 @@ const health = http.get(api('/health'), () =>
 )
 
 /** Every mocked endpoint. Each feature adds its file here. */
-export const handlers = [health, ...authHandlers, ...pantryHandlers, ...profileHandlers]
+export const handlers = [
+  health,
+  ...authHandlers,
+  ...pantryHandlers,
+  ...profileHandlers,
+  ...chatHandlers,
+]
 
 /** tests: forget every per-user mock store */
 export function resetMockStores() {
   resetPantries()
   resetProfiles()
+  resetChatStores()
 }
