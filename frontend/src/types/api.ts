@@ -139,18 +139,18 @@ export interface ProfileView {
   allergies_error: boolean
 }
 
-/** Only the fields sent are changed. Lists replace the old list. */
+/** Only the fields sent are changed. Lists replace the old list; null clears a value. */
 export interface ProfileUpdate {
   mode?: ProfileMode
-  family_size?: number
+  family_size?: number | null
   favorite_cuisines?: string[]
   disliked_ingredients?: string[]
   diet?: string[]
-  max_minutes?: number
-  budget_egp?: number
-  budget_period?: BudgetPeriod
-  business_name?: string
-  business_type?: string
+  max_minutes?: number | null
+  budget_egp?: number | null
+  budget_period?: BudgetPeriod | null
+  business_name?: string | null
+  business_type?: string | null
 }
 
 export interface AllergiesIn {
