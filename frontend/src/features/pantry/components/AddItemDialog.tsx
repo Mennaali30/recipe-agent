@@ -39,7 +39,11 @@ export function AddItemDialog({
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      // start on the item name, not the close button, so typing can begin at once
+      dialog.querySelector<HTMLInputElement>('input[name="name"]')?.focus()
+    }
     if (!open && dialog.open) dialog.close()
   }, [open])
 
