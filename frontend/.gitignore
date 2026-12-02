@@ -28,3 +28,6 @@ dist-ssr
 .env.*
 !.env.example
 coverage
+
+# The root .gitignore (Python template) ignores every "lib/" folder; ours is source code.
+!src/lib/
