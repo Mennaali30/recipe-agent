@@ -69,7 +69,7 @@ export function PlanSummary({ plan }: { plan: MealPlanOut }) {
 
         <ul className="flex flex-col gap-2 text-[13px]">
           {plan.partial_cost && (
-            <li className="flex gap-2 text-warn">
+            <li className="flex gap-2 text-warn-ink">
               <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
               <span>
                 بعض الوصفات أسعارها ناقصة، فالتكلفة الحقيقية أعلى:{' '}
@@ -85,13 +85,13 @@ export function PlanSummary({ plan }: { plan: MealPlanOut }) {
           )}
           {plan.applied_exclusions.length > 0 && (
             <li className="flex gap-2">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden />
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-ok-ink" aria-hidden />
               <span>استبعدنا: {plan.applied_exclusions.map(allergenLabel).join('، ')}.</span>
             </li>
           )}
           {plan.suggestions.map((s, i) => (
             <li key={`${s.code}-${i}`} className="flex gap-2 rounded-xl bg-primary/10 p-2.5">
-              <Lightbulb className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+              <Lightbulb className="mt-0.5 size-4 shrink-0 text-primary-ink" aria-hidden />
               <span>{s.message_ar}</span>
             </li>
           ))}

@@ -76,7 +76,7 @@ export function ShoppingList({
                           </span>
                         )}
                         {item.in_pantry > 0 && (
-                          <span className="ms-1.5 text-xs text-tertiary">(فيه شوية عندك)</span>
+                          <span className="ms-1.5 text-xs text-tertiary-ink">(فيه شوية عندك)</span>
                         )}
                       </span>
                       <span className="text-xs tabular">

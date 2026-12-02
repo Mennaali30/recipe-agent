@@ -43,7 +43,7 @@ export function PantryAlertsCard() {
   } else if (alerts.length === 0) {
     body = (
       <p className="flex items-center gap-2 text-sm text-muted">
-        <CircleCheck className="size-5 text-ok" aria-hidden />
+        <CircleCheck className="size-5 text-ok-ink" aria-hidden />
         مطبخك تمام: مفيش حاجة قربت تنتهي أو تخلص.
       </p>
     )
@@ -92,7 +92,7 @@ export function PantryAlertsCard() {
         {body}
         <Link
           to="/pantry"
-          className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-primary hover:underline"
+          className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-primary-ink hover:underline"
         >
           افتح مطبخي
           <ArrowLeft className="size-4" aria-hidden />

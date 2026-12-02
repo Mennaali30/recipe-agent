@@ -61,7 +61,7 @@ export function ResultMessage({
   return (
     <Card>
       <Card.Body className="items-center py-12 text-center">
-        <span className="grid size-14 place-items-center rounded-2xl bg-primary/14 text-primary">
+        <span className="grid size-14 place-items-center rounded-2xl bg-primary/14 text-primary-ink">
           <Icon className="size-7" aria-hidden />
         </span>
         <h2 className="text-xl font-semibold">{title}</h2>

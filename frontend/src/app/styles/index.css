@@ -21,7 +21,7 @@
   --mk-surface: #ffffff;
   --mk-surface-2: #f4ede0;
   --mk-fg: #2b2117;
-  --mk-muted: #7b6c5a;
+  --mk-muted: #6f604f;
   --mk-line: #e8ddca;
 
   --mk-primary: #c9922b;
@@ -32,6 +32,14 @@
   --mk-ok: #2f8a5e;
   --mk-warn: #bf7e17;
   --mk-bad: #c2452f;
+
+  /* text-only shades (WCAG AA 4.5:1 on white and surface-2); fills keep the colours above */
+  --mk-primary-ink: #8f6212;
+  --mk-secondary-ink: #a84a34;
+  --mk-tertiary-ink: #2b735d;
+  --mk-ok-ink: #277550;
+  --mk-warn-ink: #8f5d0e;
+  --mk-bad-ink: #ad3d29;
 
   /* how much of the page colour covers the background photo */
   --mk-veil: 68%;
@@ -76,6 +84,14 @@
   --mk-warn: #edb04a;
   --mk-bad: #ee7058;
 
+  /* dark surfaces: the base colours already pass AA, so text uses them as they are */
+  --mk-primary-ink: var(--mk-primary);
+  --mk-secondary-ink: var(--mk-secondary);
+  --mk-tertiary-ink: var(--mk-tertiary);
+  --mk-ok-ink: var(--mk-ok);
+  --mk-warn-ink: var(--mk-warn);
+  --mk-bad-ink: var(--mk-bad);
+
   --mk-veil: 70%;
 
   --mk-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 34px -10px rgb(0 0 0 / 0.65);
@@ -110,6 +126,12 @@
   --color-ok: var(--mk-ok);
   --color-warn: var(--mk-warn);
   --color-bad: var(--mk-bad);
+  --color-primary-ink: var(--mk-primary-ink);
+  --color-secondary-ink: var(--mk-secondary-ink);
+  --color-tertiary-ink: var(--mk-tertiary-ink);
+  --color-ok-ink: var(--mk-ok-ink);
+  --color-warn-ink: var(--mk-warn-ink);
+  --color-bad-ink: var(--mk-bad-ink);
 
   --shadow-soft: var(--mk-shadow);
 }

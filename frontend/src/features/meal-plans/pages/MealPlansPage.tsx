@@ -63,7 +63,7 @@ export function MealPlansPage() {
       )}
 
       {saved && (
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-5">
             <Card>
               <Card.Header>

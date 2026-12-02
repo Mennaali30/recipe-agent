@@ -41,9 +41,10 @@ function CardHeader({ className, ...rest }: ComponentProps<'div'>) {
   )
 }
 
-function CardTitle({ className, ...rest }: ComponentProps<'h3'>) {
+/** The card heading: an h2, since every card is a section under the page h1. */
+function CardTitle({ className, ...rest }: ComponentProps<'h2'>) {
   return (
-    <h3
+    <h2
       className={cn('flex items-center gap-2 text-lg font-semibold [&_svg]:size-5', className)}
       {...rest}
     />

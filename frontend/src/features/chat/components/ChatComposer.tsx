@@ -62,7 +62,7 @@ export function ChatComposer({ value, onChange, onSend, disabled, inputRef }: Ch
       <div className="flex justify-between px-2 text-[11.5px] text-muted">
         <span>Enter للإرسال · Shift+Enter لسطر جديد</span>
         {value.length > MAX_MESSAGE_LENGTH * 0.8 && (
-          <span className={cn('tabular', tooLong && 'font-semibold text-bad')}>
+          <span className={cn('tabular', tooLong && 'font-semibold text-bad-ink')}>
             {value.length} / {MAX_MESSAGE_LENGTH}
           </span>
         )}

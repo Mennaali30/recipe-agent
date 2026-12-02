@@ -51,7 +51,7 @@ export function AllergiesEditor({
       </Card.Header>
       <Card.Body>
         {allergies === null ? (
-          <p className="flex items-center gap-2 text-sm text-warn" role="alert">
+          <p className="flex items-center gap-2 text-sm text-warn-ink" role="alert">
             <ShieldQuestion className="size-5" aria-hidden />
             مقدرناش نقرا الحساسيات المحفوظة دلوقتي.
           </p>
@@ -60,7 +60,7 @@ export function AllergiesEditor({
             {current.map((a) => (
               <li
                 key={a}
-                className="inline-flex items-center gap-1 rounded-full bg-ok/15 py-1 ps-3 pe-1 text-[13px] font-semibold text-ok"
+                className="inline-flex items-center gap-1 rounded-full bg-ok/15 py-1 ps-3 pe-1 text-[13px] font-semibold text-ok-ink"
               >
                 {allergenLabel(a)}
                 <button
@@ -88,7 +88,7 @@ export function AllergiesEditor({
                 type="button"
                 disabled={busy}
                 onClick={() => add([c])}
-                className="inline-flex items-center gap-1 rounded-full border border-dashed border-line px-2.5 py-1 text-[13px] transition hover:border-primary hover:text-primary disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-full border border-dashed border-line px-2.5 py-1 text-[13px] transition hover:border-primary hover:text-primary-ink disabled:opacity-50"
               >
                 <Plus className="size-3.5" aria-hidden />
                 {allergenLabel(c)}
@@ -125,7 +125,7 @@ export function AllergiesEditor({
             ضيف
           </Button>
         </form>
-        {Boolean(error) && <p className="text-[13px] text-bad">{errorMessage(error)}</p>}
+        {Boolean(error) && <p className="text-[13px] text-bad-ink">{errorMessage(error)}</p>}
         <p className="text-xs leading-relaxed text-muted">
           بنستبعدها من كل الوصفات والخطط والشات. الفلترة بأسماء المكونات والخطوات بس، فراجع ملصقات
           المنتجات دايماً.

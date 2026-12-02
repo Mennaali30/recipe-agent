@@ -18,7 +18,7 @@ export function AllergiesCard() {
     body = <CardError error={profile.error} onRetry={() => void profile.refetch()} />
   } else if (allergies === null || allergies === undefined) {
     body = (
-      <p className="flex items-center gap-2 text-sm text-warn" role="alert">
+      <p className="flex items-center gap-2 text-sm text-warn-ink" role="alert">
         <ShieldQuestion className="size-5" aria-hidden />
         مقدرناش نقرا الحساسيات المحفوظة دلوقتي، فمش هنعرض وصفات لحد ما تتقري.
       </p>
@@ -57,7 +57,7 @@ export function AllergiesCard() {
         {body}
         <Link
           to="/profile"
-          className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-primary hover:underline"
+          className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-primary-ink hover:underline"
         >
           عدّل الحساسيات
           <ArrowLeft className="size-4" aria-hidden />

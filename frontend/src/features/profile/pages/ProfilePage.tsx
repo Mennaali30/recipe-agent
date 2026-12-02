@@ -43,12 +43,13 @@ export function ProfilePage() {
       ) : profile.isError ? (
         <ErrorFallback error={profile.error} resetErrorBoundary={() => void profile.refetch()} />
       ) : (
-        <div className="grid gap-5 xl:grid-cols-2">
-          <div className="flex flex-col gap-5">
+        // grid-cols-1 = minmax(0,1fr): the column may shrink to the screen on small phones
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-5">
             <AllergiesEditor userId={user.user_id} allergies={profile.data.allergies} />
             <PreferencesForm key={resets} profile={profile.data} />
           </div>
-          <div className="flex flex-col gap-5">
+          <div className="flex min-w-0 flex-col gap-5">
             <AccountCard me={user} />
             <DataCard userId={user.user_id} />
           </div>

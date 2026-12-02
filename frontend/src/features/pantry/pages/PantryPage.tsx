@@ -90,9 +90,9 @@ export function PantryPage() {
         </Card.Body>
       </Card>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="min-w-0">{main}</div>
-        <aside className="flex flex-col gap-4">
+        <aside aria-label="تفاصيل الصنف والملخص" className="flex flex-col gap-4">
           <PantrySummary items={items} />
           <p
             role="status"
@@ -103,7 +103,7 @@ export function PantryPage() {
                 : 'sr-only'
             }
           >
-            {note && <CircleCheck className="size-4 shrink-0 text-ok" aria-hidden />}
+            {note && <CircleCheck className="size-4 shrink-0 text-ok-ink" aria-hidden />}
             {note}
           </p>
           <div ref={detailRef} className="scroll-mt-28">
@@ -112,7 +112,7 @@ export function PantryPage() {
             ) : (
               <Card>
                 <Card.Body className="items-center py-8 text-center text-sm text-muted">
-                  <MousePointerClick className="size-7 text-primary" aria-hidden />
+                  <MousePointerClick className="size-7 text-primary-ink" aria-hidden />
                   {items.length
                     ? 'دوس على أي صنف عشان تشوف تفاصيله وتستخدم منه.'
                     : 'مطبخك فاضي. ابدأ بزرار «ضيف».'}

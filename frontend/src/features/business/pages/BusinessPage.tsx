@@ -43,7 +43,7 @@ export function BusinessPage() {
             </div>
           </header>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <section aria-labelledby="menu-title" className="flex flex-col gap-3">
               <h2 id="menu-title" className="text-lg font-semibold">
                 المنيو
@@ -92,7 +92,7 @@ export function BusinessPage() {
       {result && (
         <div className="flex flex-col gap-5">
           <KpiTiles plan={result} />
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-5">
               <RevenueCostChart menu={result.menu} />
               <MenuTable menu={result.menu} target={result.target_margin_pct} />

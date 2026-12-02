@@ -36,7 +36,7 @@ export function MealCard({ meal, replacing, disabled, onReplace }: MealCardProps
       </div>
       <Link
         to={`/recipes/${encodeURIComponent(meal.recipe_id)}`}
-        className="font-display text-[15px] leading-snug font-semibold hover:text-primary hover:underline"
+        className="font-display text-[15px] leading-snug font-semibold hover:text-primary-ink hover:underline"
       >
         {meal.name}
       </Link>
@@ -56,7 +56,7 @@ export function MealCard({ meal, replacing, disabled, onReplace }: MealCardProps
         onClick={onReplace}
         disabled={disabled}
         aria-label={`غيّر ${meal.name}`}
-        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-line py-1.5 text-xs font-semibold text-muted transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-line py-1.5 text-xs font-semibold text-muted transition hover:border-primary hover:text-primary-ink disabled:cursor-not-allowed disabled:opacity-50"
       >
         {replacing ? <PizzaLoader size={18} /> : <RefreshCw className="size-3.5" aria-hidden />}
         غيّرها

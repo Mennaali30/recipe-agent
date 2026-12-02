@@ -67,7 +67,7 @@ export function DishPicker({
                   }}
                   className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-start text-sm transition hover:bg-surface-2/80 disabled:cursor-default disabled:opacity-50"
                 >
-                  <Plus className="size-4 shrink-0 text-primary" aria-hidden />
+                  <Plus className="size-4 shrink-0 text-primary-ink" aria-hidden />
                   <span className="min-w-0 flex-1 truncate">{r.name}</span>
                   {r.cost_text && (
                     <span className="hidden text-xs text-muted sm:inline">{r.servings} أفراد</span>

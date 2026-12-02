@@ -50,7 +50,7 @@ export function ComingSoonPage() {
             )}
           </div>
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold tracking-wide text-primary">قريباً</span>
+            <span className="text-xs font-semibold tracking-wide text-primary-ink">قريباً</span>
             <h1 className="text-3xl font-bold">{item?.label}</h1>
             <p className="text-muted">{item?.description}</p>
           </div>
@@ -61,7 +61,7 @@ export function ComingSoonPage() {
                   key={line}
                   className="flex items-center gap-2.5 rounded-xl bg-surface-2/70 px-3 py-2 text-sm"
                 >
-                  <Check className="size-4 shrink-0 text-tertiary" aria-hidden />
+                  <Check className="size-4 shrink-0 text-tertiary-ink" aria-hidden />
                   {line}
                 </li>
               ))}
@@ -69,7 +69,7 @@ export function ComingSoonPage() {
           )}
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"
+            className="inline-flex items-center gap-1.5 font-semibold text-primary-ink hover:underline"
           >
             ارجع للرئيسية
             <ArrowLeft className="size-4" aria-hidden />

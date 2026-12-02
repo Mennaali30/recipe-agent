@@ -71,7 +71,7 @@ export function TagInput({
             key={v}
             className={cn(
               'inline-flex items-center gap-1 rounded-full py-1 ps-2.5 pe-1 text-[13px] font-medium',
-              tone === 'have' ? 'bg-tertiary/14 text-tertiary' : 'bg-bad/12 text-bad',
+              tone === 'have' ? 'bg-tertiary/14 text-tertiary-ink' : 'bg-bad/12 text-bad-ink',
             )}
           >
             {v}

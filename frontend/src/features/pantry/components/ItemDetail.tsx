@@ -153,11 +153,11 @@ export function ItemDetail({ item, onDone }: { item: PantryItem; onDone: (note: 
             className="flex flex-col gap-2.5 rounded-2xl border border-warn/45 bg-warn/10 p-3"
           >
             <p className="flex gap-2 text-sm font-medium">
-              <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden />
+              <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warn-ink" aria-hidden />
               هترمي كل ال{item.name} ({displayQuantity(item)})؟
             </p>
             {discard.isError && (
-              <p className="text-[12.5px] text-bad">{pantryErrorMessage(discard.error)}</p>
+              <p className="text-[12.5px] text-bad-ink">{pantryErrorMessage(discard.error)}</p>
             )}
             <div className="flex gap-2">
               <Button

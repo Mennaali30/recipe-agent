@@ -9,7 +9,8 @@ export function MenuTable({ menu, target }: { menu: MenuLine[]; target: number |
       <Card.Header>
         <Card.Title>الأطباق بالتفصيل</Card.Title>
       </Card.Header>
-      <div className="overflow-x-auto">
+      {/* focusable so keyboard users can scroll it sideways on small screens */}
+      <div role="region" aria-label="جدول الأطباق" tabIndex={0} className="overflow-x-auto">
         <table className="w-full min-w-[40rem] text-sm tabular">
           <thead className="bg-surface-2/70 text-xs text-muted">
             <tr>

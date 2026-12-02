@@ -33,7 +33,7 @@ export function PendingCard({
       aria-describedby="pending-summary"
       className="mx-auto flex w-full max-w-xl flex-col gap-3 rounded-2xl border border-warn/45 bg-warn/10 p-4 shadow-soft backdrop-blur-md"
     >
-      <p id="pending-title" className="flex items-center gap-2 text-sm font-semibold text-warn">
+      <p id="pending-title" className="flex items-center gap-2 text-sm font-semibold text-warn-ink">
         <ShieldAlert className="size-5" aria-hidden />
         محتاج تأكيدك قبل ما أنفّذ
       </p>
@@ -41,7 +41,7 @@ export function PendingCard({
         {action.summary_ar}
       </p>
       {Boolean(error) && (
-        <p role="alert" className="text-[13px] text-bad">
+        <p role="alert" className="text-[13px] text-bad-ink">
           {errorMessage(error)}
         </p>
       )}

@@ -39,7 +39,11 @@ export function AddItemDialog({
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      // start on the item name, not the close button, so typing can begin at once
+      dialog.querySelector<HTMLInputElement>('input[name="name"]')?.focus()
+    }
     if (!open && dialog.open) dialog.close()
   }, [open])
 
@@ -84,7 +88,7 @@ export function AddItemDialog({
           </IconButton>
         </div>
         {state.error && (
-          <p role="alert" className="rounded-xl bg-bad/10 px-3 py-2 text-[13px] text-bad">
+          <p role="alert" className="rounded-xl bg-bad/10 px-3 py-2 text-[13px] text-bad-ink">
             {state.error}
           </p>
         )}

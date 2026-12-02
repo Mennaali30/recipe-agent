@@ -47,7 +47,7 @@ export function KpiTiles({ plan }: { plan: BusinessPlan }) {
         ))}
       </dl>
       {!plan.cost_complete && (
-        <p className="text-xs text-warn">
+        <p className="text-xs text-warn-ink">
           الربح والهامش مش محسوبين لأن فيه مكونات ملهاش سعر، فالأرقام كانت هتطلع أعلى من الحقيقة.
         </p>
       )}

@@ -32,7 +32,7 @@ export function VerifyEmailPage() {
     return (
       <AuthCard pageTitle="تأكيد الإيميل" title="إيميلك اتأكد">
         <div className="flex flex-col items-center gap-3 text-center">
-          <span className="grid size-16 place-items-center rounded-2xl bg-ok/14 text-ok">
+          <span className="grid size-16 place-items-center rounded-2xl bg-ok/14 text-ok-ink">
             <CircleCheck className="size-8" aria-hidden />
           </span>
           <p>تمام، حسابك جاهز.</p>

@@ -30,7 +30,7 @@ export function ChatEmptyState({ onPick }: { onPick: (text: string) => void }) {
               onClick={() => onPick(text)}
               className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-start text-sm glass transition hover:-translate-y-0.5 hover:border-primary/50"
             >
-              <Icon className="size-5 shrink-0 text-primary" aria-hidden />
+              <Icon className="size-5 shrink-0 text-primary-ink" aria-hidden />
               {text}
             </button>
           </li>

@@ -16,7 +16,7 @@ function Blocked({ allergy }: { allergy: boolean }) {
   return (
     <Card className="mx-auto w-full max-w-lg">
       <Card.Body className="items-center py-10 text-center">
-        <span className="grid size-14 place-items-center rounded-2xl bg-warn/14 text-warn">
+        <span className="grid size-14 place-items-center rounded-2xl bg-warn/14 text-warn-ink">
           <Icon className="size-7" aria-hidden />
         </span>
         <h1 className="text-xl font-semibold">
@@ -27,7 +27,7 @@ function Blocked({ allergy }: { allergy: boolean }) {
             ? 'عشان سلامتك مش بنعرض الوصفات اللي فيها حاجة من الحساسيات المحفوظة.'
             : 'يمكن اللينك غلط، أو الوصفة اتشالت.'}
         </p>
-        <Link to="/recipes" className="font-semibold text-primary hover:underline">
+        <Link to="/recipes" className="font-semibold text-primary-ink hover:underline">
           دوّر على وصفة تانية
         </Link>
       </Card.Body>
@@ -60,7 +60,7 @@ export function RecipeDetailPage() {
     <div className="flex flex-col gap-5">
       <title>{`${recipe.name} · مطبخك`}</title>
       <RecipeHero recipe={recipe} />
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
           <StepsList steps={recipe.steps} />
         </div>
