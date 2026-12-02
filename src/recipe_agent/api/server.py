@@ -36,7 +36,8 @@ from pydantic import BaseModel, Field
 
 from recipe_agent.services.accounts import (AccountError, AccountService, auth_secret, issue_token,
                                              verify_token)
-from recipe_agent.services.profile import HistoryService, ProfileService, ProfileUpdate
+from recipe_agent.services.profile import HistoryService, ProfileService, ProfileUpdate, ProfileView
+from .models import HistoryOut, MeOut
 
 log = logging.getLogger(__name__)
 USER_ID = re.compile(r"^[A-Za-z0-9_.@-]{1,64}$")
@@ -107,6 +108,16 @@ _AUTH_STATUS = {"bad_username": 422, "bad_email": 422, "bad_password": 422, "tak
 
 class AllergiesIn(BaseModel):
     items: list[str] = Field(min_length=1, max_length=30)
+
+
+def llm_configured() -> bool:
+    """True when the chat model has what it needs (a Gemini key and a model name, also from .env)."""
+    try:
+        import recipe_agent.config  # noqa: F401  (loads .env)
+    except Exception:
+        pass
+    key = os.getenv("GOOGLE_API_KEY", "").strip() or os.getenv("GEMINI_API_KEY", "").strip()
+    return bool(key and os.getenv("GEMINI_MODEL", "").strip())
 
 
 def _uid(user_id: str) -> str:
@@ -261,7 +272,7 @@ def create_app(answer_fn=None, session_factory=None, memory=None, api_key: Optio
             out["dev_link"] = link
         return out
 
-    @app.get("/auth/me", dependencies=auth)
+    @app.get("/auth/me", dependencies=auth, response_model=MeOut)
     def me(authorization: Optional[str] = Header(default=None)):
         uid = token_user(authorization)
         if uid is None:
@@ -288,6 +299,9 @@ def create_app(answer_fn=None, session_factory=None, memory=None, api_key: Optio
         uid = who(body.user_id, authorization)
         fn = answer_fn
         if fn is None:
+            if not llm_configured():
+                raise CodedError(503, "llm_not_configured",
+                                 "the chat is not set up on this server: GOOGLE_API_KEY and GEMINI_MODEL are missing")
             from recipe_agent.multi import app as supervisor_app
             fn = supervisor_app.answer
         try:
@@ -302,11 +316,11 @@ def create_app(answer_fn=None, session_factory=None, memory=None, api_key: Optio
                 raise HTTPException(503, "The model is busy. Try again in a moment.")
             raise HTTPException(500, "Could not answer right now.")
 
-    @app.get("/users/{user_id}/profile", dependencies=auth)
+    @app.get("/users/{user_id}/profile", dependencies=auth, response_model=ProfileView)
     def get_profile(user_id: str, s=Depends(db), authorization: Optional[str] = Header(default=None)):
         return ProfileService(s, memory).get(who(user_id, authorization))
 
-    @app.put("/users/{user_id}/profile", dependencies=auth)
+    @app.put("/users/{user_id}/profile", dependencies=auth, response_model=ProfileView)
     def put_profile(user_id: str, upd: ProfileUpdate, s=Depends(db), authorization: Optional[str] = Header(default=None)):
         try:
             return ProfileService(s, memory).update(who(user_id, authorization), upd)
@@ -329,7 +343,7 @@ def create_app(answer_fn=None, session_factory=None, memory=None, api_key: Optio
         ProfileService(s, memory).clear_allergies(who(user_id, authorization))
         return {"allergies": []}
 
-    @app.get("/users/{user_id}/history", dependencies=auth)
+    @app.get("/users/{user_id}/history", dependencies=auth, response_model=HistoryOut)
     def get_history(user_id: str, limit: int = Query(20, ge=1, le=200), s=Depends(db), authorization: Optional[str] = Header(default=None)):
         return {"messages": [m.model_dump() for m in HistoryService(s).recent(who(user_id, authorization), limit)]}
 

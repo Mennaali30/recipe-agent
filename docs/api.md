@@ -126,6 +126,12 @@ When there are fewer safe recipes than meals, the call still answers 200 with th
 The only hard error left is 409 `conflict` when no recipe at all fits the allergies and limits.
 `POST /meal-plans/replan` body: `{"plan": [{"recipe_id": "egy:...", "meal_type": "lunch"}], "replace": [1, 4], "budget_egp": 300, "cheaper": false, "exclude": [], "use_pantry": false, "seed": 0}`. `replace` holds positions (0-based) or recipe ids. Only those meals change; the rest stay. `cheaper: true` only accepts cheaper replacements. Same response as `POST /meal-plans`. If no other recipe fits a meal, it stays unchanged (200) and a `no_other_recipe` suggestion says which position.
 
+### Errors with their own code
+Besides the generic codes (`unauthorized`, `forbidden`, `not_found`, `conflict`, `invalid_request`, ...), these have their own so the UI can show a specific message: `insufficient_stock` (409, pantry use more than in stock; nothing changed), `ambiguous` (409, the dish name matches several; `error.candidates` lists them), `unit` (422, a unit that cannot be converted), `llm_not_configured` (503, `POST /chat` when the server has no `GOOGLE_API_KEY` / `GEMINI_MODEL`; all other endpoints still work).
+
+### Pantry notes
+`low_stock_threshold` is written in the same unit as `quantity` and converted the same way (4 eggs with a limit of 6 pieces is stored as 220 g with a limit of 330 g). Items people count (eggs) are stored in grams so costs work; the row also has `approx_count` and `count_unit: "piece"` (about how many pieces, from the price map; `null` when the weight per piece is not known).
+
 ### Chat and meal plans
 `POST /chat` now uses the same planner as `/meal-plans` when the user asks for a plan ("خطة وجبات", "خطة أسبوع", "meal plan", "غيري الخطة"). The answer is text: one line per meal with a price range, the total with its price label (market / approximate / rough), the budget verdict, repeats and suggestions. Saved allergies are always applied; allergies named in the message are applied to that plan only. If the user gives no size the chat asks "how many meals or days?". Days without meals per day means lunch only, and the answer says so. For structured data and buttons, the UI should call `POST /meal-plans`.
 

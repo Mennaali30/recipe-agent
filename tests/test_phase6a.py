@@ -139,6 +139,8 @@ def test_api_key_required_when_set(env):
 def test_default_answer_fn_is_the_supervisor(monkeypatch, env):
     from recipe_agent.multi import app as supervisor_app
     _, sf, mem, _ = env
+    monkeypatch.setenv("GOOGLE_API_KEY", "k")
+    monkeypatch.setenv("GEMINI_MODEL", "m")
     monkeypatch.setattr(supervisor_app, "answer", lambda t, user_id: f"SUP:{user_id}")
     c = TestClient(create_app(session_factory=sf, memory=mem, api_key=""))
     assert c.post("/chat", json={"message": "x", "user_id": "w"}).json()["answer"] == "SUP:w"

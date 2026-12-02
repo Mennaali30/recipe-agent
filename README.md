@@ -207,6 +207,16 @@ notebooks/run_in_colab.ipynb     the Colab steps above
 examples/answers_cache.json      saved answers for the UI examples
 ```
 
+### International recipe index (optional)
+
+`chroma_db/` and `data/processed/` are in `.gitignore`: they are large and are built from the Kaggle dataset, so every machine builds its own. Without them the API still works with the Egyptian recipes only (`/recipes/search` answers `"international_available": false`). Run these from the repo root, with the requirements installed:
+
+1. `python -c "import kagglehub; print(kagglehub.dataset_download('irkaal/foodcom-recipes-and-reviews'))"` (may ask for a Kaggle login; prints a folder).
+2. `python src/recipe_agent/ingest.py --raw-dir <that folder>` writes `data/processed/recipes.parquet` (about 19.5k recipes).
+3. `python -c "import sys; sys.path.insert(0,'src'); from recipe_agent.retriever import build_index; print(build_index())"` writes `chroma_db/`. The first run downloads the embedding model (and torch); on CPU it takes minutes (not measured on every machine). No Gemini key is needed for these steps.
+
+To share one index, zip `chroma_db/` and `data/processed/recipes.parquet` and unzip them in the same place on the other machine.
+
 ## Phase 4: deterministic services (no LLM, no network)
 
 The numbers layer that the agents will call later. Everything here is plain Python: costs, quantities, stock, profit. An LLM never does the arithmetic.
@@ -356,7 +366,7 @@ On Windows PowerShell use `$env:RECIPE_REQUIRE_LOGIN="1"` instead of `export`.
 Real emails: set `RECIPE_SMTP_HOST`, `RECIPE_SMTP_PORT`, `RECIPE_SMTP_USER`, `RECIPE_SMTP_PASSWORD`, `RECIPE_SMTP_FROM`, `RECIPE_APP_URL` (see `docs/api.md`). Never commit them.
 `/chat` needs `GOOGLE_API_KEY`; every other endpoint works without it.
 
-Tests (offline, no network, no Gemini): `python -m pytest -q`. The full run takes a few minutes (490 tests at the time of writing).
+Tests (offline, no network, no Gemini): `python -m pytest -q`. The full run takes a few minutes (499 tests at the time of writing).
 
 Done:
 - Accounts by email and password, password reset, optional email confirmation.
@@ -369,7 +379,7 @@ Done:
 Not done yet:
 - Saved shopping lists and saved Business menus.
 - Recipe filters (cheap, healthy, diet).
-- PostgreSQL, a real SMTP provider, live Gemini, the Chroma index and a real uvicorn run were not tested here.
+- PostgreSQL, a real SMTP provider and live Gemini were not tested by us. The server was started with real uvicorn and the main endpoints answered (and the UI developer ran a full flow against it).
 - 44 ingredient lines have no price and 36 price groups are estimates; prices are shown as ranges with a label.
 - The UI.
 

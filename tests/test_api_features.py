@@ -101,7 +101,7 @@ def test_using_more_than_in_stock_is_a_clear_conflict(env):
     h = login(c)
     c.post("/pantry/items", json={"items": [{"name": "rice", "quantity": 100, "unit": "g"}]}, headers=h)
     r = c.post("/pantry/use", json={"items": [{"name": "rice", "quantity": 500, "unit": "g"}]}, headers=h)
-    assert r.status_code == 409 and err(r)["code"] == "conflict"
+    assert r.status_code == 409 and err(r)["code"] == "insufficient_stock"
     assert c.get("/pantry", headers=h).json()[0]["quantity"] == 100
 
 
@@ -141,7 +141,7 @@ def test_bad_unit_is_a_422(env):
     c, _, _ = env
     h = login(c)
     r = c.post("/convert", json={"quantity": 1, "unit": "parsec", "ingredient": "rice"}, headers=h)
-    assert r.status_code == 422 and err(r)["code"] == "invalid_request"
+    assert r.status_code == 422 and err(r)["code"] == "unit"
 
 
 # ---------------- recipes ----------------

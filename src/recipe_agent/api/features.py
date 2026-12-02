@@ -17,9 +17,14 @@ from recipe_agent.multi.tools import (RecipeRef, ShoppingRecipe, BudgetArgs, Con
                                       PantryChangeArgs, PantryDiscardArgs, PantryReadArgs, PantryUseArgs,
                                       ProductionArgs, ShoppingArgs, ToolContext, build_registry)
 from recipe_agent.multi.tools import ToolError, resolve_recipe
+from recipe_agent.services.profile import ProfileView
+from recipe_agent.services.schemas import BreakEven, BudgetCheck, RecipeCost, ShoppingList
+from . import models as M
+from recipe_agent.services.pantry import PantryItemView
 from recipe_agent.services import ApprovalService, ExtraExpense, PantryService, business, mealplan
 
 log = logging.getLogger(__name__)
+SPECIFIC_CODES = ("insufficient_stock", "ambiguous", "unit")
 STATUS = {"bad_args": 422, "unit": 422, "not_found": 404, "ambiguous": 409, "insufficient_stock": 409,
           "not_allowed": 403, "needs_approval": 409, "failed": 500}
 
@@ -89,7 +94,12 @@ def build_router(who, session_factory, memory=None, registry=None, auth=None, to
     def run(tool, args, uid):
         res = registry.call(tool, args, ctx_for(uid))
         if not res.ok:
-            exc = HTTPException(STATUS.get(res.error_code, 400), res.error or "request failed")
+            status = STATUS.get(res.error_code, 400)
+            if res.error_code in SPECIFIC_CODES:     # the UI can show a message for each of these
+                from .server import CodedError
+                exc = CodedError(status, res.error_code, res.error or "request failed")
+            else:
+                exc = HTTPException(status, res.error or "request failed")
             if res.candidates:
                 exc.candidates = jsonable_encoder(res.candidates)
             raise exc
@@ -107,23 +117,23 @@ def build_router(who, session_factory, memory=None, registry=None, auth=None, to
         return mem
 
     # ---------------- pantry ----------------
-    @router.get("/pantry")
+    @router.get("/pantry", response_model=list[PantryItemView])
     def pantry_list(uid: str = Depends(user_dep)):
         return run("pantry_list", EmptyArgs(), uid)
 
-    @router.get("/pantry/expiring")
+    @router.get("/pantry/expiring", response_model=M.PantryExpiring)
     def pantry_expiring(within_days: int = Query(3, ge=0, le=60), uid: str = Depends(user_dep)):
         return run("pantry_expiring", PantryReadArgs(within_days=within_days), uid)
 
-    @router.get("/pantry/low-stock")
+    @router.get("/pantry/low-stock", response_model=list[PantryItemView])
     def pantry_low(uid: str = Depends(user_dep)):
         return run("pantry_low_stock", EmptyArgs(), uid)
 
-    @router.post("/pantry/items")
+    @router.post("/pantry/items", response_model=list[PantryItemView])
     def pantry_add(body: PantryChangeArgs, uid: str = Depends(user_dep)):
         return run("pantry_add", body, uid)
 
-    @router.post("/pantry/use")
+    @router.post("/pantry/use", response_model=list[PantryItemView])
     def pantry_use(body: PantryUseArgs, uid: str = Depends(user_dep)):
         return run("pantry_use", body, uid)
 
@@ -131,12 +141,12 @@ def build_router(who, session_factory, memory=None, registry=None, auth=None, to
     def pantry_set(body: PantryAdjustArgs, uid: str = Depends(user_dep)):
         return run("pantry_adjust", body, uid)
 
-    @router.post("/pantry/discard")
+    @router.post("/pantry/discard", response_model=list[PantryItemView])
     def pantry_discard(body: PantryDiscardArgs, uid: str = Depends(user_dep)):
         return run("pantry_discard", body, uid)
 
     # ---------------- cost, units, shopping, budget, business ----------------
-    @router.post("/cost")
+    @router.post("/cost", response_model=RecipeCost)
     def cost(body: CostArgs, uid: str = Depends(user_dep)):
         return run("recipe_cost", body, uid)
 
@@ -144,15 +154,15 @@ def build_router(who, session_factory, memory=None, registry=None, auth=None, to
     def convert(body: ConvertArgs, uid: str = Depends(user_dep)):
         return run("convert_units", body, uid)
 
-    @router.post("/shopping")
+    @router.post("/shopping", response_model=ShoppingList)
     def shopping(body: ShoppingArgs, uid: str = Depends(user_dep)):
         return run("shopping_list", body, uid)
 
-    @router.post("/budget/check")
+    @router.post("/budget/check", response_model=BudgetCheck)
     def budget(body: BudgetArgs, uid: str = Depends(user_dep)):
         return run("budget_check", body, uid)
 
-    @router.post("/business/production-plan")
+    @router.post("/business/production-plan", response_model=M.ProductionOut)
     def production_plan(body: ProductionArgs, uid: str = Depends(user_dep)):
         return run("production_plan", body, uid)
 
@@ -162,7 +172,7 @@ def build_router(who, session_factory, memory=None, registry=None, auth=None, to
         with sf()() as s:
             return PantryService(s).stock_map(uid)
 
-    @router.post("/business/plan")
+    @router.post("/business/plan", response_model=M.BusinessPlanOut)
     def business_plan(body: BusinessPlanIn, uid: str = Depends(user_dep)):
         """A whole menu priced as one run: batch cost per dish, totals, margin, break-even, shopping list."""
         ctx = ctx_for(uid)
@@ -188,7 +198,7 @@ def build_router(who, session_factory, memory=None, registry=None, auth=None, to
             row["asked_name"] = sent.recipe.name
         return jsonable_encoder(out)
 
-    @router.post("/business/break-even")
+    @router.post("/business/break-even", response_model=BreakEven)
     def business_break_even(body: BreakEvenIn, uid: str = Depends(user_dep)):
         """What-if: meals needed to cover fixed costs, from a price and a cost per meal."""
         try:
@@ -198,7 +208,7 @@ def build_router(who, session_factory, memory=None, registry=None, auth=None, to
             raise HTTPException(422, str(exc)) from exc
 
     # ---------------- recipes (the user's saved allergies are ALWAYS applied) ----------------
-    @router.get("/recipes/search")
+    @router.get("/recipes/search", response_model=M.RecipeSearchOut)
     def recipes_search(ingredients: str = Query(..., min_length=1, description="comma separated"),
                        max_minutes: Optional[int] = Query(None, ge=1, le=600),
                        exclude: str = Query("", description="comma separated, added to the saved allergies"),
@@ -215,7 +225,7 @@ def build_router(who, session_factory, memory=None, registry=None, auth=None, to
             found = egypt_store.find(ings, max_minutes=max_minutes, exclude=excl, top_k=limit, lang=lang)
         return jsonable_encoder({"recipes": found, "applied_exclusions": excl, "international_available": international})
 
-    @router.get("/recipes/by-name")
+    @router.get("/recipes/by-name", response_model=M.RecipeByNameOut)
     def recipes_by_name(q: str = Query(..., min_length=1, max_length=100), max_minutes: Optional[int] = Query(None, ge=1, le=600),
                         limit: int = Query(3, ge=1, le=10), lang: str = Query("ar", pattern="^(ar|en)$"),
                         uid: str = Depends(user_dep)):
@@ -231,7 +241,7 @@ def build_router(who, session_factory, memory=None, registry=None, auth=None, to
             out["note"] = "no_egyptian_recipe" if query else "no_dish_name"
         return jsonable_encoder(out)
 
-    @router.get("/recipes/{recipe_id}")
+    @router.get("/recipes/{recipe_id}", response_model=M.RecipeDetailOut)
     def recipe_detail(recipe_id: str, lang: str = Query("ar", pattern="^(ar|en)$"),
                       uid: str = Depends(user_dep)):
         if not egypt_store.is_egypt_id(recipe_id):
@@ -272,7 +282,7 @@ def build_router(who, session_factory, memory=None, registry=None, auth=None, to
         except mealplan.PlanError as exc:
             raise HTTPException(422 if exc.code == "bad_args" else 409, str(exc))
 
-    @router.post("/meal-plans")
+    @router.post("/meal-plans", response_model=M.MealPlanOut)
     def meal_plan(body: MealPlanIn, uid: str = Depends(user_dep)):
         excl = list(dict.fromkeys([*saved_exclusions(uid), *[x.strip() for x in body.exclude if x.strip()]]))
         plan = plan_call(mealplan.make_plan, meals=body.meals, days=body.days, meals_per_day=body.meals_per_day,
@@ -280,7 +290,7 @@ def build_router(who, session_factory, memory=None, registry=None, auth=None, to
                          lang=body.lang, relaxable=[x.strip() for x in body.exclude if x.strip()])
         return plan_response(uid, plan, excl, body.use_pantry)
 
-    @router.post("/meal-plans/replan")
+    @router.post("/meal-plans/replan", response_model=M.MealPlanOut)
     def meal_replan(body: ReplanIn, uid: str = Depends(user_dep)):
         excl = list(dict.fromkeys([*saved_exclusions(uid), *[x.strip() for x in body.exclude if x.strip()]]))
         plan = plan_call(mealplan.replan, [m.recipe_id for m in body.plan], body.replace, budget_egp=body.budget_egp,

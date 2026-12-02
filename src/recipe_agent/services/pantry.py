@@ -26,12 +26,30 @@ class PantryItemView(BaseModel):
     status: str
     expiry: Optional[date] = None
     low_stock_threshold: Optional[float] = None
+    approx_count: Optional[float] = None      # items counted by number (eggs...): about how many, from the price map
+    count_unit: Optional[str] = None
+
+
+def _count_of(i: PantryItem) -> Optional[float]:
+    """About how many pieces a weight is, for things people count (eggs). Only when the price map has a
+    weight per piece for the item. None otherwise: nothing is invented."""
+    if i.unit != "g" or i.identity.startswith("name:"):
+        return None
+    try:
+        from ..egypt_cost import load_price_map
+        row = next((r for r in load_price_map() if r["key"] == i.identity), None)
+        gp = float(row.get("g_per_piece") or 0) if row else 0
+    except Exception:
+        return None
+    return round(i.quantity / gp, 1) if gp > 0 else None
 
 
 def _view(i: PantryItem) -> PantryItemView:
+    n = _count_of(i)
     return PantryItemView(id=i.id, name=i.name, identity=i.identity, unit=i.unit,
                           quantity=round(i.quantity, 3), status=i.status, expiry=i.expiry,
-                          low_stock_threshold=i.low_stock_threshold)
+                          low_stock_threshold=i.low_stock_threshold,
+                          approx_count=n, count_unit="piece" if n is not None else None)
 
 
 class PantryService:
@@ -75,6 +93,12 @@ class PantryService:
             raise ValueError("quantity must be positive")
         self.ensure_user(user_id)
         ing, m = self._measure(name, quantity, unit)
+        if low_stock_threshold is not None:
+            if low_stock_threshold < 0:
+                raise ValueError("the low-stock limit cannot be negative")
+            # the limit is written in the same unit as the quantity, so it is converted the same way
+            _t, t = self._measure(name, low_stock_threshold, unit) if low_stock_threshold > 0 else (None, None)
+            low_stock_threshold = t.value if t is not None else 0.0
         item = self._find(user_id, ing.identity, m.unit)
         if item is None:
             item = PantryItem(user_id=user_id, identity=ing.identity, name=name, unit=m.unit,
