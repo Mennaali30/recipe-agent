@@ -60,7 +60,7 @@ export function RecipeDetailPage() {
     <div className="flex flex-col gap-5">
       <title>{`${recipe.name} · مطبخك`}</title>
       <RecipeHero recipe={recipe} />
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
           <StepsList steps={recipe.steps} />
         </div>

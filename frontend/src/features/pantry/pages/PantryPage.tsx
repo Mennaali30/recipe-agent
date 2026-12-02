@@ -90,7 +90,7 @@ export function PantryPage() {
         </Card.Body>
       </Card>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="min-w-0">{main}</div>
         <aside aria-label="تفاصيل الصنف والملخص" className="flex flex-col gap-4">
           <PantrySummary items={items} />
