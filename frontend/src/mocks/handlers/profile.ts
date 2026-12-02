@@ -74,6 +74,16 @@ export const profileHandlers = [
     return HttpResponse.json(next)
   }),
 
+  // deletes the preferences row only; allergies live in their own store and stay
+  http.delete(api('/users/:userId/profile'), async ({ request, params }) => {
+    await delay()
+    const o = owner(request, params.userId)
+    if (o.error) return o.error
+    const p = profileOf(o.uid)
+    profiles.set(o.uid, { ...blank(o.uid), allergies: p.allergies })
+    return HttpResponse.json({ deleted: p.exists })
+  }),
+
   http.post(api('/users/:userId/allergies'), async ({ request, params }) => {
     await delay()
     const o = owner(request, params.userId)
