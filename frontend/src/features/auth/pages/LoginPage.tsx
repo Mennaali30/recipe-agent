@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { LogIn } from 'lucide-react'
 import { Input } from '@/components/ui'
 import { errorMessage, isApiError } from '@/lib/api'
-import { env } from '@/lib/env'
 import { authApi } from '../api/authApi'
 import { AuthCard } from '../components/AuthCard'
 import { AuthLink } from '../components/AuthLink'
@@ -56,11 +55,6 @@ export function LoginPage() {
     >
       {expired && state.status === 'idle' && (
         <FormAlert tone="info">الجلسة خلصت. سجّل دخولك تاني عشان تكمّل.</FormAlert>
-      )}
-      {import.meta.env.DEV && env.useMocks && state.status === 'idle' && (
-        <FormAlert tone="info">
-          وضع التجربة: <b dir="ltr">demo@matbakhak.app</b> / <b dir="ltr">demo1234</b>
-        </FormAlert>
       )}
       {state.message && <FormAlert>{state.message}</FormAlert>}
       {state.needsVerification && state.values?.email && (

@@ -5,7 +5,8 @@
  * multi/tools.py, services/schemas.py, services/profile.py, services/pantry.py,
  * services/mealplan.py and egypt_store.py. Where docs/api.md and the code disagree, the code wins.
  *
- * Replace with types generated from /openapi.json (openapi-typescript) once the server runs.
+ * Checked against the running server (2026-12-02): every response shape below matched. Most
+ * responses are untyped in /openapi.json (plain dicts), so generating types from it would not help.
  * Money is always EGP. Dates are ISO strings ("2026-12-30").
  */
 
