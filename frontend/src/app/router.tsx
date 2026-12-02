@@ -1,14 +1,16 @@
 import { createBrowserRouter } from 'react-router'
 import { PublicOnly, RequireAuth } from '@/features/auth'
+import { AppShell } from '@/features/shell'
 import { RootLayout } from './RootLayout'
 import {
   AuthLayout,
+  ComingSoonPage,
   ForgotPasswordPage,
+  HomePage,
   LoginPage,
   NotFoundPage,
   RegisterPage,
   ResetPasswordPage,
-  ShowcasePage,
   VerifyEmailPage,
 } from './lazyPages'
 
@@ -40,8 +42,19 @@ export const router = createBrowserRouter([
       {
         element: <RequireAuth />,
         children: [
-          // Temporary home: the UI kit preview, until feature/app-shell.
-          { index: true, element: <ShowcasePage /> },
+          {
+            element: <AppShell />,
+            children: [
+              { index: true, element: <HomePage /> },
+              // replaced one by one by the real pages
+              { path: 'chat', element: <ComingSoonPage /> },
+              { path: 'recipes', element: <ComingSoonPage /> },
+              { path: 'pantry', element: <ComingSoonPage /> },
+              { path: 'meal-plans', element: <ComingSoonPage /> },
+              { path: 'business', element: <ComingSoonPage /> },
+              { path: 'profile', element: <ComingSoonPage /> },
+            ],
+          },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

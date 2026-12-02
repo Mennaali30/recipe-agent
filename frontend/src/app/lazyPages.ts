@@ -16,8 +16,12 @@ export const ResetPasswordPage = lazy(() =>
 )
 export const VerifyEmailPage = lazy(() => authPages().then((m) => ({ default: m.VerifyEmailPage })))
 
-/** Temporary UI-kit preview. Replaced by the real home page in feature/app-shell. */
-export const ShowcasePage = lazy(() =>
-  import('@/features/showcase').then((m) => ({ default: m.ShowcasePage })),
+export const HomePage = lazy(() =>
+  import('@/features/home/pages').then((m) => ({ default: m.HomePage })),
 )
+/** Areas not built yet. Each one is replaced by its real page in its own feature branch. */
+export const ComingSoonPage = lazy(() =>
+  import('@/features/shell/pages').then((m) => ({ default: m.ComingSoonPage })),
+)
+
 export const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
