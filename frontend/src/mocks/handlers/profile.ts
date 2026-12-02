@@ -1,5 +1,6 @@
 import { delay, http, HttpResponse } from 'msw'
 import type { AllergiesIn, HistoryOut, ProfileUpdate, ProfileView } from '@/types/api'
+import { clearHistoryOf, historyOf } from '../data/history'
 import { api, apiError, bearerUser } from '../utils'
 
 const profiles = new Map<string, ProfileView>()
@@ -37,6 +38,15 @@ function profileOf(userId: string): ProfileView {
 
 export function resetProfiles() {
   profiles.clear()
+}
+
+/** Saved allergies (the chat mock applies them, like the backend does). */
+export function allergiesOf(userId: string): string[] {
+  return profileOf(userId).allergies ?? []
+}
+
+export function clearAllergiesOf(userId: string) {
+  profiles.set(userId, { ...profileOf(userId), allergies: [] })
 }
 
 /** server.who(): with login required, another user's id is 403. */
@@ -89,7 +99,16 @@ export const profileHandlers = [
     await delay()
     const o = owner(request, params.userId)
     if (o.error) return o.error
-    const out: HistoryOut = { messages: [] }
+    // last `limit` entries, oldest first (HistoryService.recent)
+    const limit = Number(new URL(request.url).searchParams.get('limit') ?? 20)
+    const out: HistoryOut = { messages: historyOf(o.uid).slice(-limit) }
     return HttpResponse.json(out)
+  }),
+
+  http.delete(api('/users/:userId/history'), async ({ request, params }) => {
+    await delay()
+    const o = owner(request, params.userId)
+    if (o.error) return o.error
+    return HttpResponse.json({ deleted: clearHistoryOf(o.uid) })
   }),
 ]

@@ -16,6 +16,9 @@ afterEach(() => {
 })
 afterAll(() => server.close())
 
+// jsdom has no scrollIntoView
+Element.prototype.scrollIntoView = vi.fn()
+
 // jsdom has no matchMedia
 if (!window.matchMedia) {
   Object.defineProperty(window, 'matchMedia', {

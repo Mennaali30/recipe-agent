@@ -19,6 +19,9 @@ export const VerifyEmailPage = lazy(() => authPages().then((m) => ({ default: m.
 export const HomePage = lazy(() =>
   import('@/features/home/pages').then((m) => ({ default: m.HomePage })),
 )
+export const ChatPage = lazy(() =>
+  import('@/features/chat/pages').then((m) => ({ default: m.ChatPage })),
+)
 /** Areas not built yet. Each one is replaced by its real page in its own feature branch. */
 export const ComingSoonPage = lazy(() =>
   import('@/features/shell/pages').then((m) => ({ default: m.ComingSoonPage })),
