@@ -30,7 +30,7 @@ export function AuthLayout() {
             {PERKS.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-3 text-[15px] text-[#FFF0DC]/90">
                 <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/12 backdrop-blur-sm">
-                  <Icon className="size-[18px] text-[#F2BE5C]" aria-hidden />
+                  <Icon className="size-4.5 text-[#F2BE5C]" aria-hidden />
                 </span>
                 {text}
               </li>

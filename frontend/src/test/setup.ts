@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, vi } from 'vitest'
 import { cleanup } from '@testing-library/react'
 import { server } from '@/mocks/server'
 import { db } from '@/mocks/db'
+import { resetMockStores } from '@/mocks/handlers'
 
 // Mock API for every test. A request with no handler fails the test.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
@@ -11,6 +12,7 @@ afterEach(() => {
   server.resetHandlers()
   localStorage.clear()
   db.reset()
+  resetMockStores()
 })
 afterAll(() => server.close())
 
