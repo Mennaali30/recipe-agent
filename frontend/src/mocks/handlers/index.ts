@@ -4,7 +4,7 @@ import { resetChatStores } from '../data/history'
 import { api } from '../utils'
 import { authHandlers } from './auth'
 import { chatHandlers } from './chat'
-import { pantryHandlers, resetPantries } from './pantry'
+import { pantryHandlers, pantryWriteHandlers, resetPantries } from './pantry'
 import { profileHandlers, resetProfiles } from './profile'
 import { recipeHandlers } from './recipes'
 
@@ -17,6 +17,7 @@ export const handlers = [
   health,
   ...authHandlers,
   ...pantryHandlers,
+  ...pantryWriteHandlers,
   ...profileHandlers,
   ...chatHandlers,
   ...recipeHandlers,

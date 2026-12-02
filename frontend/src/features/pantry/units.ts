@@ -18,7 +18,16 @@ export const UNIT_OPTIONS = [
 
 export type UnitValue = (typeof UNIT_OPTIONS)[number]['value']
 
-const FACTOR: Partial<Record<string, number>> = { kg: 1000, l: 1000, g: 1, ml: 1, piece: 1, can: 1, head: 1, clove: 1 }
+const FACTOR: Partial<Record<string, number>> = {
+  kg: 1000,
+  l: 1000,
+  g: 1,
+  ml: 1,
+  piece: 1,
+  can: 1,
+  head: 1,
+  clove: 1,
+}
 
 /**
  * The low-stock threshold is stored in the item's BASE unit, so "1 كيلو" must be sent as 1000.
@@ -32,7 +41,7 @@ export function thresholdInBase(value: number, unit: string): number | null {
 /** Units that make sense for using / setting an item stored in `baseUnit`. */
 export function unitsForBase(baseUnit: string): { value: string; label: string }[] {
   const pick = (values: string[]) => UNIT_OPTIONS.filter((u) => values.includes(u.value))
-  if (baseUnit === 'g') return pick(['g', 'kg', 'cup', 'tbsp', 'tsp'])
+  if (baseUnit === 'g') return pick(['g', 'kg', 'piece', 'cup', 'tbsp', 'tsp'])
   if (baseUnit === 'ml') return pick(['ml', 'l', 'cup', 'tbsp', 'tsp'])
   return pick([baseUnit])
 }

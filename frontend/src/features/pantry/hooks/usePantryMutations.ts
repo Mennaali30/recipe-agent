@@ -46,11 +46,14 @@ export function usePantryMutations() {
   })
 
   const discard = useMutation({
-    mutationFn: (item: PantryItem) => pantryApi.discard({ items: [{ name: item.name, unit: item.unit }] }),
+    mutationFn: (item: PantryItem) =>
+      pantryApi.discard({ items: [{ name: item.name, unit: item.unit }] }),
     onMutate: async (item) => {
       await queryClient.cancelQueries({ queryKey: listKey })
       const previous = queryClient.getQueryData<PantryItem[]>(listKey)
-      queryClient.setQueryData<PantryItem[]>(listKey, (old) => (old ?? []).filter((i) => i.id !== item.id))
+      queryClient.setQueryData<PantryItem[]>(listKey, (old) =>
+        (old ?? []).filter((i) => i.id !== item.id),
+      )
       return { previous }
     },
     onError: (_error, _item, context) => {

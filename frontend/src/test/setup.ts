@@ -19,6 +19,15 @@ afterAll(() => server.close())
 // jsdom has no scrollIntoView
 Element.prototype.scrollIntoView = vi.fn()
 
+// jsdom has no <dialog> methods
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true
+}
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false
+  this.dispatchEvent(new Event('close'))
+}
+
 // jsdom has no matchMedia
 if (!window.matchMedia) {
   Object.defineProperty(window, 'matchMedia', {
