@@ -19,6 +19,9 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 5173,
+      // Temporary HTTPS links for testing on a phone (cloudflared quick tunnel).
+      // HTTPS matters: the mock API runs in a service worker, which needs a secure origin.
+      allowedHosts: ['.trycloudflare.com'],
       proxy: {
         '/api': {
           target: backendUrl,
