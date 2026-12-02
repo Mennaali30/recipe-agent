@@ -14,7 +14,12 @@ function Chips({ items, tone }: { items: string[]; tone: 'have' | 'missing' | 'n
   return (
     <div className="flex flex-wrap gap-1.5">
       {shown.map((i) => (
-        <Pill key={i} tone={tone === 'neutral' ? 'subtle' : tone}>
+        <Pill
+          key={i}
+          tone={tone === 'neutral' ? 'subtle' : tone}
+          // real ingredient names can be long: let them wrap inside the card
+          className="max-w-full whitespace-normal"
+        >
           {i}
         </Pill>
       ))}
