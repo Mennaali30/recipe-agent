@@ -33,6 +33,9 @@ export const PantryPage = lazy(() =>
 export const MealPlansPage = lazy(() =>
   import('@/features/meal-plans/pages').then((m) => ({ default: m.MealPlansPage })),
 )
+export const BusinessPage = lazy(() =>
+  import('@/features/business/pages').then((m) => ({ default: m.BusinessPage })),
+)
 /** Areas not built yet. Each one is replaced by its real page in its own feature branch. */
 export const ComingSoonPage = lazy(() =>
   import('@/features/shell/pages').then((m) => ({ default: m.ComingSoonPage })),
