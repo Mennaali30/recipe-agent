@@ -1,0 +1,225 @@
+@import 'tailwindcss';
+
+/* Fonts are self-hosted (no request to Google at runtime). */
+@import '@fontsource/reem-kufi/500.css';
+@import '@fontsource/reem-kufi/600.css';
+@import '@fontsource/reem-kufi/700.css';
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+@import '@fontsource/ibm-plex-sans-arabic/700.css';
+
+/* `dark:` follows data-theme on <html>, which ThemeSync keeps in line with the saved preference. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ---------------------------------------------------------------------------
+   Design tokens (approved identity: calm saffron + tomato + mint on warm cream).
+   Raw values live in CSS variables so the dark theme only swaps variables.
+   --------------------------------------------------------------------------- */
+:root {
+  --mk-bg: #faf5ec;
+  --mk-surface: #ffffff;
+  --mk-surface-2: #f4ede0;
+  --mk-fg: #2b2117;
+  --mk-muted: #7b6c5a;
+  --mk-line: #e8ddca;
+
+  --mk-primary: #c9922b;
+  --mk-on-primary: #2b2117;
+  --mk-secondary: #c25a41;
+  --mk-tertiary: #3d957a;
+
+  --mk-ok: #2f8a5e;
+  --mk-warn: #bf7e17;
+  --mk-bad: #c2452f;
+
+  /* how much of the page colour covers the background photo */
+  --mk-veil: 68%;
+  /* photo brightness: page background and hero */
+  --mk-photo-dim: 0.7;
+  --mk-hero-dim: 0.78;
+
+  --mk-shadow: 0 1px 2px rgb(60 40 10 / 0.06), 0 10px 30px -10px rgb(60 40 10 / 0.18);
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --mk-bg: #15110d;
+  --mk-surface: #211a14;
+  --mk-surface-2: #2b231b;
+  --mk-fg: #f3e9da;
+  --mk-muted: #b3a28b;
+  --mk-line: #3b2f24;
+
+  --mk-primary: #e6b65c;
+  --mk-on-primary: #20170d;
+  --mk-secondary: #e27d62;
+  --mk-tertiary: #5dbf9c;
+
+  --mk-ok: #54c38a;
+  --mk-warn: #edb04a;
+  --mk-bad: #ee7058;
+
+  --mk-veil: 70%;
+
+  --mk-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 34px -10px rgb(0 0 0 / 0.65);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--mk-bg);
+  --color-surface: var(--mk-surface);
+  --color-surface-2: var(--mk-surface-2);
+  --color-fg: var(--mk-fg);
+  --color-muted: var(--mk-muted);
+  --color-line: var(--mk-line);
+  --color-primary: var(--mk-primary);
+  --color-on-primary: var(--mk-on-primary);
+  --color-secondary: var(--mk-secondary);
+  --color-tertiary: var(--mk-tertiary);
+  --color-ok: var(--mk-ok);
+  --color-warn: var(--mk-warn);
+  --color-bad: var(--mk-bad);
+
+  --shadow-soft: var(--mk-shadow);
+}
+
+@theme {
+  --font-display: 'Reem Kufi', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+
+  --radius-card: 1.5rem;
+  --radius-field: 0.75rem;
+
+  --animate-blink: blink 1s steps(2) infinite;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-kenburns: kenburns 10s ease-out both;
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes shimmer {
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes kenburns {
+    from {
+      scale: 1;
+    }
+    to {
+      scale: 1.07;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+   --------------------------------------------------------------------------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    text-wrap: balance;
+    line-height: 1.25;
+  }
+  :focus-visible {
+    outline: 2px solid var(--mk-primary);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--mk-primary) 30%, transparent);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Shared utilities
+   --------------------------------------------------------------------------- */
+@utility glass {
+  background: color-mix(in oklab, var(--mk-surface) 80%, transparent);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  border: 1px solid color-mix(in oklab, var(--mk-line) 80%, transparent);
+  box-shadow: var(--mk-shadow);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Progress bar on the active background thumbnail. */
+@keyframes mk-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+/* Pizza loader: slices assemble one by one, then get "eaten" in the same order. */
+@utility pizza-spin {
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  animation: pizza-rotate 14s linear infinite;
+}
+@utility pizza-slice {
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  animation: pizza-slice 2.8s cubic-bezier(0.3, 0.7, 0.3, 1) infinite;
+  animation-delay: calc(var(--slice) * 0.17s);
+}
+@keyframes pizza-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pizza-slice {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) rotate(-25deg);
+  }
+  14% {
+    opacity: 1;
+    transform: scale(1.04) rotate(0);
+  }
+  20% {
+    transform: scale(1);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .pizza-slice {
+    animation: none !important;
+  }
+}
