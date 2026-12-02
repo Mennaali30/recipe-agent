@@ -44,7 +44,7 @@ export function StepsList({ steps }: { steps: string[] }) {
                 <span
                   className={cn(
                     'grid size-8 shrink-0 place-items-center rounded-full font-display text-sm font-bold',
-                    isDone ? 'bg-ok text-white' : 'bg-primary/14 text-primary',
+                    isDone ? 'bg-ok text-white' : 'bg-primary/14 text-primary-ink',
                   )}
                 >
                   {isDone ? (

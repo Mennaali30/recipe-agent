@@ -16,7 +16,7 @@ function Blocked({ allergy }: { allergy: boolean }) {
   return (
     <Card className="mx-auto w-full max-w-lg">
       <Card.Body className="items-center py-10 text-center">
-        <span className="grid size-14 place-items-center rounded-2xl bg-warn/14 text-warn">
+        <span className="grid size-14 place-items-center rounded-2xl bg-warn/14 text-warn-ink">
           <Icon className="size-7" aria-hidden />
         </span>
         <h1 className="text-xl font-semibold">
@@ -27,7 +27,7 @@ function Blocked({ allergy }: { allergy: boolean }) {
             ? 'عشان سلامتك مش بنعرض الوصفات اللي فيها حاجة من الحساسيات المحفوظة.'
             : 'يمكن اللينك غلط، أو الوصفة اتشالت.'}
         </p>
-        <Link to="/recipes" className="font-semibold text-primary hover:underline">
+        <Link to="/recipes" className="font-semibold text-primary-ink hover:underline">
           دوّر على وصفة تانية
         </Link>
       </Card.Body>

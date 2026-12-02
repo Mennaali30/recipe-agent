@@ -16,10 +16,10 @@ type ButtonProps = ComponentProps<'button'> & {
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-on-primary hover:brightness-105',
-  secondary: 'bg-primary/14 text-primary hover:bg-primary/20',
+  secondary: 'bg-primary/14 text-primary-ink hover:bg-primary/20',
   ghost: 'border border-line bg-transparent text-fg hover:bg-surface-2/70',
   danger: 'bg-bad text-white hover:brightness-105',
-  'danger-ghost': 'border border-bad/40 bg-transparent text-bad hover:bg-bad/8',
+  'danger-ghost': 'border border-bad/40 bg-transparent text-bad-ink hover:bg-bad/8',
 }
 
 const SIZES: Record<ButtonSize, string> = {

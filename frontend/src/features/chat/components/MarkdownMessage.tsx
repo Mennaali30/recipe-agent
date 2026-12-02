@@ -28,10 +28,10 @@ const components: Components = {
     </p>
   ),
   ul: ({ children }) => (
-    <ul className="my-2 list-disc space-y-1 ps-5 marker:text-primary">{children}</ul>
+    <ul className="my-2 list-disc space-y-1 ps-5 marker:text-primary-ink">{children}</ul>
   ),
   ol: ({ children }) => (
-    <ol className="my-2 list-decimal space-y-1.5 ps-5 marker:font-semibold marker:text-primary">
+    <ol className="my-2 list-decimal space-y-1.5 ps-5 marker:font-semibold marker:text-primary-ink">
       {children}
     </ol>
   ),
@@ -42,7 +42,7 @@ const components: Components = {
       href={href}
       target="_blank"
       rel="noreferrer noopener"
-      className="font-semibold text-primary underline underline-offset-4"
+      className="font-semibold text-primary-ink underline underline-offset-4"
     >
       {children}
     </a>
@@ -54,7 +54,12 @@ const components: Components = {
   ),
   hr: () => <hr className="my-3 border-line" />,
   table: ({ children }) => (
-    <div className="my-2 overflow-x-auto rounded-xl border border-line">
+    <div
+      role="region"
+      aria-label="جدول"
+      tabIndex={0}
+      className="my-2 overflow-x-auto rounded-xl border border-line"
+    >
       <table className="w-full text-[13px] tabular">{children}</table>
     </div>
   ),

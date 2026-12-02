@@ -8,9 +8,9 @@ type FormAlertProps = {
 }
 
 const STYLES = {
-  error: { box: 'border-bad/35 bg-bad/10', icon: 'text-bad', Icon: TriangleAlert },
-  success: { box: 'border-ok/35 bg-ok/10', icon: 'text-ok', Icon: CircleCheck },
-  info: { box: 'border-tertiary/35 bg-tertiary/10', icon: 'text-tertiary', Icon: Info },
+  error: { box: 'border-bad/35 bg-bad/10', icon: 'text-bad-ink', Icon: TriangleAlert },
+  success: { box: 'border-ok/35 bg-ok/10', icon: 'text-ok-ink', Icon: CircleCheck },
+  info: { box: 'border-tertiary/35 bg-tertiary/10', icon: 'text-tertiary-ink', Icon: Info },
 } as const
 
 /** Message box above or inside a form. Errors are announced to screen readers. */

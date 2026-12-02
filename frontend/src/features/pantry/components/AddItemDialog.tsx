@@ -84,7 +84,7 @@ export function AddItemDialog({
           </IconButton>
         </div>
         {state.error && (
-          <p role="alert" className="rounded-xl bg-bad/10 px-3 py-2 text-[13px] text-bad">
+          <p role="alert" className="rounded-xl bg-bad/10 px-3 py-2 text-[13px] text-bad-ink">
             {state.error}
           </p>
         )}

@@ -9,7 +9,8 @@ import { businessApi } from '../api/businessApi'
 import { translateNote } from '../notes'
 
 function Result({ be }: { be: BreakEven }) {
-  if (be.meals_needed == null) return <p className="text-sm text-warn">{translateNote(be.note)}</p>
+  if (be.meals_needed == null)
+    return <p className="text-sm text-warn-ink">{translateNote(be.note)}</p>
   return (
     <div className="flex items-end justify-between gap-3">
       <div>
@@ -111,7 +112,9 @@ export function BreakEvenCard({
           >
             احسب
           </Button>
-          {whatIf.isError && <p className="text-[13px] text-bad">{errorMessage(whatIf.error)}</p>}
+          {whatIf.isError && (
+            <p className="text-[13px] text-bad-ink">{errorMessage(whatIf.error)}</p>
+          )}
           {whatIf.data && <Result be={whatIf.data} />}
         </form>
       </Card.Body>

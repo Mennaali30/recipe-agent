@@ -52,7 +52,7 @@ export function NameSearchForm({ initial, onSearch, isSearching }: NameSearchFor
               setName(dish)
               onSearch(dish)
             }}
-            className="rounded-full border border-line bg-surface/70 px-3 py-1 text-[13px] transition hover:border-primary hover:text-primary"
+            className="rounded-full border border-line bg-surface/70 px-3 py-1 text-[13px] transition hover:border-primary hover:text-primary-ink"
           >
             {dish}
           </button>

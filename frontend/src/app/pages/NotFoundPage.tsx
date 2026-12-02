@@ -9,7 +9,7 @@ export default function NotFoundPage() {
       <Card className="w-full max-w-md">
         <Card.Body className="items-center py-10 text-center">
           <PizzaLoader size={96} />
-          <p className="font-display text-6xl text-primary tabular">404</p>
+          <p className="font-display text-6xl text-primary-ink tabular">404</p>
           <h1 className="text-2xl">الصفحة دي مش موجودة</h1>
           <p className="text-muted">يمكن اللينك غلط، أو الصفحة اتشالت.</p>
           <Link

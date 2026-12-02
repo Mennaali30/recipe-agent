@@ -25,7 +25,7 @@ export function FailedBubble({ failed, onRetry, onEdit, onDismiss }: FailedBubbl
         role="alert"
         className="flex max-w-[85%] flex-wrap items-center gap-2 rounded-2xl bg-surface/90 px-3 py-2 text-[13px] shadow-soft"
       >
-        <TriangleAlert className="size-4 shrink-0 text-bad" aria-hidden />
+        <TriangleAlert className="size-4 shrink-0 text-bad-ink" aria-hidden />
         <span className="text-muted">{errorMessage(failed.error)}</span>
         {!quota && (
           <Button size="sm" variant="secondary" onClick={onRetry}>

@@ -49,7 +49,11 @@ export function Input({ label, hint, error, endSlot, className, ...rest }: Input
         </p>
       )}
       {error && (
-        <p id={errorId} className="flex items-center gap-1.5 text-[12.5px] text-bad" role="alert">
+        <p
+          id={errorId}
+          className="flex items-center gap-1.5 text-[12.5px] text-bad-ink"
+          role="alert"
+        >
           <CircleAlert className="size-3.5" aria-hidden />
           {error}
         </p>

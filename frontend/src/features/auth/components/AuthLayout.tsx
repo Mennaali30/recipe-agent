@@ -17,7 +17,7 @@ const PERKS = [
 export function AuthLayout() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <section className="relative isolate flex min-h-40 flex-col overflow-hidden px-6 py-6 text-[#FFF5E6] lg:min-h-dvh lg:px-12 lg:py-10">
+      <header className="relative isolate flex min-h-40 flex-col overflow-hidden px-6 py-6 text-[#FFF5E6] lg:min-h-dvh lg:px-12 lg:py-10">
         <HeroBackdrop />
         <Logo className="[&_.text-muted]:text-[#FFF0DC]/75" />
         <div className="mt-auto hidden max-w-md lg:block">
@@ -37,7 +37,7 @@ export function AuthLayout() {
             ))}
           </ul>
         </div>
-      </section>
+      </header>
 
       <main className="relative flex flex-col px-4 py-6 sm:px-8 lg:py-10">
         <div className="flex justify-end">

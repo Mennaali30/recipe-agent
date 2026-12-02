@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn'
 export function AuthLink({ className, ...rest }: ComponentProps<typeof Link>) {
   return (
     <Link
-      className={cn('font-semibold text-primary underline-offset-4 hover:underline', className)}
+      className={cn('font-semibold text-primary-ink underline-offset-4 hover:underline', className)}
       {...rest}
     />
   )

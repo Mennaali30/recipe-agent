@@ -3,9 +3,9 @@ import { Info, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/cn'
 
 const STYLES = {
-  info: { box: 'border-tertiary/35 bg-tertiary/10', Icon: Info, icon: 'text-tertiary' },
-  safe: { box: 'border-ok/35 bg-ok/10', Icon: ShieldCheck, icon: 'text-ok' },
-  warn: { box: 'border-warn/40 bg-warn/10', Icon: TriangleAlert, icon: 'text-warn' },
+  info: { box: 'border-tertiary/35 bg-tertiary/10', Icon: Info, icon: 'text-tertiary-ink' },
+  safe: { box: 'border-ok/35 bg-ok/10', Icon: ShieldCheck, icon: 'text-ok-ink' },
+  warn: { box: 'border-warn/40 bg-warn/10', Icon: TriangleAlert, icon: 'text-warn-ink' },
 } as const
 
 /** One-line note above results (allergies applied, no Egyptian recipe, index down...). */

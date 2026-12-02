@@ -67,7 +67,7 @@ export function IngredientsSearchForm({
                 key={name}
                 type="button"
                 onClick={() => setIngredients((v) => [...v, name])}
-                className="inline-flex items-center gap-1 rounded-full border border-dashed border-tertiary/50 px-2.5 py-1 text-[13px] text-tertiary transition hover:bg-tertiary/10"
+                className="inline-flex items-center gap-1 rounded-full border border-dashed border-tertiary/50 px-2.5 py-1 text-[13px] text-tertiary-ink transition hover:bg-tertiary/10"
               >
                 <Plus className="size-3.5" aria-hidden />
                 {name}

@@ -14,14 +14,14 @@ const TONES: Record<PillTone, string> = {
   subtle: 'bg-surface-2 text-fg',
   /** on top of a dark food photo (hero) */
   onPhoto: 'bg-white/15 text-[#FFF5E6] backdrop-blur-sm',
-  ok: 'bg-ok/15 text-ok',
-  warn: 'bg-warn/16 text-warn',
-  bad: 'bg-bad/15 text-bad',
+  ok: 'bg-ok/15 text-ok-ink',
+  warn: 'bg-warn/16 text-warn-ink',
+  bad: 'bg-bad/15 text-bad-ink',
   brand: 'bg-primary text-on-primary',
   /** an ingredient the user has */
-  have: 'bg-tertiary/14 text-tertiary font-medium',
+  have: 'bg-tertiary/14 text-tertiary-ink font-medium',
   /** an ingredient the user is missing */
-  missing: 'border border-dashed border-secondary/60 text-secondary font-medium',
+  missing: 'border border-dashed border-secondary/60 text-secondary-ink font-medium',
 }
 
 /**

@@ -17,7 +17,7 @@ export function ChatHeader({ canClear, onClear, isClearing, clearError }: ChatHe
   return (
     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line/80 px-5 py-3.5">
       <div className="flex items-center gap-2.5">
-        <MessageCircle className="size-5 text-primary" aria-hidden />
+        <MessageCircle className="size-5 text-primary-ink" aria-hidden />
         <div>
           <h1 className="text-lg font-semibold">اسأل مطبخك</h1>
           <p className="hidden text-xs text-muted sm:block">
@@ -59,7 +59,7 @@ export function ChatHeader({ canClear, onClear, isClearing, clearError }: ChatHe
           </Button>
         ))}
       {Boolean(clearError) && (
-        <p role="alert" className="w-full text-xs text-bad">
+        <p role="alert" className="w-full text-xs text-bad-ink">
           {errorMessage(clearError)}
         </p>
       )}

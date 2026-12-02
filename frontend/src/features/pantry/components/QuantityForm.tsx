@@ -73,7 +73,7 @@ export function QuantityForm({
         </select>
       </div>
       {error && (
-        <p role="alert" className="text-[12.5px] text-bad">
+        <p role="alert" className="text-[12.5px] text-bad-ink">
           {error}
         </p>
       )}

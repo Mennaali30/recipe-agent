@@ -65,7 +65,7 @@ export function RegisterPage() {
     return (
       <AuthCard pageTitle="أكّد إيميلك" title="فاضل خطوة واحدة">
         <div className="flex flex-col items-center gap-3 text-center">
-          <span className="grid size-16 place-items-center rounded-2xl bg-tertiary/14 text-tertiary">
+          <span className="grid size-16 place-items-center rounded-2xl bg-tertiary/14 text-tertiary-ink">
             <MailCheck className="size-8" aria-hidden />
           </span>
           <p>
