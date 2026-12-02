@@ -11,6 +11,9 @@ JSON in, JSON out. Money is EGP. Every number comes from code and data, never fr
 | `RECIPE_API_KEY` | Optional. If set, every call except `/health` also needs the header `X-API-Key`. |
 | `RECIPE_APPROVAL_TOOLS` | Which chat actions ask "yes/no" first. Default `pantry_discard,pantry_adjust,profile_clear`; `none` turns it off. |
 | `RECIPE_AGENT_DB_URL` | Database URL (SQLite by default). |
+| `RECIPE_CORS_ORIGINS` | Comma separated origins the browser UI may call from, e.g. `http://localhost:5173,https://app.example.com`. Empty (default) = no CORS headers. `*` allows any origin (fine for development; the app uses a Bearer header, not cookies). |
+| `RECIPE_DEV_MAIL=1` | Development: reset/verify links come back in the response as `dev_link` instead of only being emailed. |
+| `GOOGLE_API_KEY` | Needed only by `POST /chat` and the English recipe search. |
 
 ## Login (email + password) FROZEN
 `POST /auth/register` `{"email": "sara@example.com", "password": "..."}` and `POST /auth/login` `{"email": "...", "password": "..."}` return

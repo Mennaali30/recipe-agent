@@ -11,3 +11,6 @@ pandas==2.2.3
 pyarrow==23.0.1
 gradio==6.31.0
 kagglehub==1.0.3
+fastapi==0.162.5
+uvicorn==0.54.0
+httpx==0.28.1

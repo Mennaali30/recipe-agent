@@ -117,7 +117,8 @@ def _uid(user_id: str) -> str:
 
 def create_app(answer_fn=None, session_factory=None, memory=None, api_key: Optional[str] = None,
                require_login: Optional[bool] = None, secret: Optional[bytes] = None, clock=None,
-               mailer=None, require_verified: Optional[bool] = None, dev_mail: Optional[bool] = None) -> FastAPI:
+               mailer=None, require_verified: Optional[bool] = None, dev_mail: Optional[bool] = None,
+               cors_origins: Optional[list] = None) -> FastAPI:
     """answer_fn(text, user_id) -> str. Default: the supervisor (built on first use)."""
     api_key = api_key if api_key is not None else os.getenv("RECIPE_API_KEY")
     if require_login is None:
@@ -132,6 +133,14 @@ def create_app(answer_fn=None, session_factory=None, memory=None, api_key: Optio
     clock = clock or _time.time
     app = FastAPI(title="Matbakhak AI API", version="6a")
     state = {"sf": session_factory}
+    if cors_origins is None:
+        cors_origins = [o.strip() for o in os.getenv("RECIPE_CORS_ORIGINS", "").split(",") if o.strip()]
+    if cors_origins:
+        from fastapi.middleware.cors import CORSMiddleware
+        # "*" cannot be combined with credentials; the app sends a Bearer header, not cookies.
+        app.add_middleware(CORSMiddleware, allow_origins=cors_origins, allow_credentials=False,
+                           allow_methods=["*"], allow_headers=["Authorization", "Content-Type", "X-API-Key"],
+                           max_age=600)
 
     def sf():
         if state["sf"] is None:

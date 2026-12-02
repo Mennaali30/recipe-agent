@@ -356,7 +356,7 @@ On Windows PowerShell use `$env:RECIPE_REQUIRE_LOGIN="1"` instead of `export`.
 Real emails: set `RECIPE_SMTP_HOST`, `RECIPE_SMTP_PORT`, `RECIPE_SMTP_USER`, `RECIPE_SMTP_PASSWORD`, `RECIPE_SMTP_FROM`, `RECIPE_APP_URL` (see `docs/api.md`). Never commit them.
 `/chat` needs `GOOGLE_API_KEY`; every other endpoint works without it.
 
-Tests (offline, no network, no Gemini): `python -m pytest -q`. The full run takes a few minutes (487 tests at the time of writing).
+Tests (offline, no network, no Gemini): `python -m pytest -q`. The full run takes a few minutes (490 tests at the time of writing).
 
 Done:
 - Accounts by email and password, password reset, optional email confirmation.
