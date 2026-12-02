@@ -27,6 +27,9 @@ export const RecipesPage = lazy(() => recipePages().then((m) => ({ default: m.Re
 export const RecipeDetailPage = lazy(() =>
   recipePages().then((m) => ({ default: m.RecipeDetailPage })),
 )
+export const PantryPage = lazy(() =>
+  import('@/features/pantry/pages').then((m) => ({ default: m.PantryPage })),
+)
 /** Areas not built yet. Each one is replaced by its real page in its own feature branch. */
 export const ComingSoonPage = lazy(() =>
   import('@/features/shell/pages').then((m) => ({ default: m.ComingSoonPage })),
