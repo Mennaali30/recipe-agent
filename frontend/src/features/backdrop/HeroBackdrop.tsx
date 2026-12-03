@@ -13,7 +13,7 @@ export function HeroBackdrop() {
         data-parallax="hero"
         style={{ transform: 'scale(1.08)', willChange: 'transform' }}
       >
-        <PhotoLayers dim={0.78} zoom />
+        <PhotoLayers dim="var(--mk-hero-dim)" zoom />
       </div>
       <div
         aria-hidden

@@ -12,7 +12,7 @@ export function PageBackdrop() {
         data-parallax="page"
         style={{ transform: 'scale(1.06)', willChange: 'transform' }}
       >
-        <PhotoLayers dim={0.7} />
+        <PhotoLayers dim="var(--mk-photo-dim)" />
       </div>
       <div
         className="absolute inset-0"
