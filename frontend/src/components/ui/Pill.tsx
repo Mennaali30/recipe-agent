@@ -13,7 +13,7 @@ const TONES: Record<PillTone, string> = {
   /** quieter grey chip on a card surface */
   subtle: 'bg-surface-2 text-fg',
   /** on top of a dark food photo (hero) */
-  onPhoto: 'bg-white/15 text-[#FFF5E6] backdrop-blur-sm',
+  onPhoto: 'bg-black/35 text-[#FFF5E6]',
   ok: 'bg-ok/15 text-ok-ink',
   warn: 'bg-warn/16 text-warn-ink',
   bad: 'bg-bad/15 text-bad-ink',

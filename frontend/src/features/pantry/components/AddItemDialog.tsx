@@ -76,7 +76,7 @@ export function AddItemDialog({
       aria-labelledby="add-item-title"
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-card p-0 text-fg glass backdrop:bg-black/45 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-card p-0 text-fg glass backdrop:bg-black/45"
     >
       <form action={formAction} noValidate className="flex flex-col gap-4 p-5 sm:p-6">
         <div className="flex items-center justify-between">

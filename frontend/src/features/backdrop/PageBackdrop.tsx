@@ -9,11 +9,8 @@ export function PageBackdrop() {
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <div
         className="absolute -inset-12"
-        style={{
-          transform:
-            'translate3d(var(--mk-mx, 0px), calc(var(--mk-my, 0px) + var(--mk-sy, 0px)), 0) scale(1.06)',
-          willChange: 'transform',
-        }}
+        data-parallax="page"
+        style={{ transform: 'scale(1.06)', willChange: 'transform' }}
       >
         <PhotoLayers dim={0.7} />
       </div>

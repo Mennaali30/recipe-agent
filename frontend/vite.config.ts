@@ -11,6 +11,13 @@ export default defineConfig(({ mode }) => {
   // The FastAPI backend has no CORS middleware, so in development the browser talks to
   // Vite only and Vite forwards /api/* to the backend (the /api prefix is removed).
   const backendUrl = env.VITE_BACKEND_URL || 'http://localhost:8000'
+  const apiProxy = {
+    '/api': {
+      target: backendUrl,
+      changeOrigin: true,
+      rewrite: (path: string) => path.replace(/^\/api/, ''),
+    },
+  }
 
   return {
     plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
@@ -22,13 +29,14 @@ export default defineConfig(({ mode }) => {
       // Temporary HTTPS links for testing on a phone (cloudflared quick tunnel).
       // HTTPS matters: the mock API runs in a service worker, which needs a secure origin.
       allowedHosts: ['.trycloudflare.com'],
-      proxy: {
-        '/api': {
-          target: backendUrl,
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api/, ''),
-        },
-      },
+      proxy: apiProxy,
+    },
+    // `npm run build && npm run preview`: the fast, bundled version, e.g. behind a tunnel for
+    // a demo (the dev server sends hundreds of separate modules, which is slow over a tunnel).
+    preview: {
+      port: 5173,
+      allowedHosts: ['.trycloudflare.com'],
+      proxy: apiProxy,
     },
     test: {
       environment: 'jsdom',

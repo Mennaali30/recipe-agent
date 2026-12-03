@@ -28,7 +28,7 @@ export function RecipeHero({ recipe }: { recipe: RecipeDetail }) {
       <button
         type="button"
         onClick={goBack}
-        className="inline-flex items-center gap-1.5 rounded-full bg-black/30 px-3 py-1.5 text-[13px] backdrop-blur-sm hover:bg-black/40"
+        className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1.5 text-[13px] hover:bg-black/40"
       >
         <ArrowRight className="size-4" aria-hidden />
         رجوع للوصفات
@@ -47,10 +47,7 @@ export function RecipeHero({ recipe }: { recipe: RecipeDetail }) {
       )}
       <ul className="mt-6 flex flex-wrap gap-2.5">
         {stats.map(({ icon: Icon, value, unit }) => (
-          <li
-            key={unit}
-            className="flex items-center gap-2 rounded-2xl bg-black/30 px-3.5 py-2 backdrop-blur-sm"
-          >
+          <li key={unit} className="flex items-center gap-2 rounded-2xl bg-black/45 px-3.5 py-2">
             <Icon className="size-4 text-[#F2BE5C]" aria-hidden />
             <span className="font-display text-lg font-semibold tabular">{value}</span>
             <span className="text-[13px] text-[#FFF0DC]/80">{unit}</span>
