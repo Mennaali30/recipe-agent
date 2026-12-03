@@ -1,5 +1,6 @@
 export { PageBackdrop } from './PageBackdrop'
 export { HeroBackdrop } from './HeroBackdrop'
+export { RotationLine } from './RotationLine'
 export { useBackdropRotation } from './useBackdropRotation'
 export { useBackdropStore } from './backdropStore'
 export { useParallax } from './useParallax'

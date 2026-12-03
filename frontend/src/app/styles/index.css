@@ -248,6 +248,15 @@
   }
 }
 
+@keyframes mk-fill-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
 /* Logo steam: each wisp grows from its base, sways like real smoke, stretches as it rises
    and fades at the top. Each one has its own duration/delay (Logo.tsx), so they never sync. */
 @keyframes mk-steam {

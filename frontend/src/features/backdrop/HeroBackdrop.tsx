@@ -17,7 +17,7 @@ export function HeroBackdrop() {
       </div>
       <div
         aria-hidden
-        className="absolute inset-0 -z-10"
+        className="absolute -inset-px -z-10"
         style={{
           background:
             'linear-gradient(270deg, rgb(22 14 7 / .9) 0%, rgb(22 14 7 / .72) 34%, rgb(22 14 7 / .25) 62%, rgb(22 14 7 / .05) 100%), linear-gradient(180deg, rgb(22 14 7 / .35) 0%, transparent 30%, transparent 70%, rgb(22 14 7 / .55) 100%)',
