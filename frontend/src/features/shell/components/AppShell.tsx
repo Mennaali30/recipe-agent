@@ -27,7 +27,10 @@ export function AppShell() {
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col gap-5">
         <Topbar onOpenMenu={() => setMenuOpen(true)} />
-        <main id="main" className="min-w-0 flex-1 pb-28 lg:pb-4">
+        <main
+          id="main"
+          className="min-w-0 flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-4"
+        >
           <ErrorBoundary FallbackComponent={ErrorFallback} resetKeys={[pathname]}>
             <Suspense fallback={<PageLoader />}>
               <Outlet />

@@ -173,6 +173,12 @@
    Base
    --------------------------------------------------------------------------- */
 @layer base {
+  html,
+  body {
+    /* the page is exactly the screen width on phones: nothing can make it pan sideways */
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+  }
   html {
     -webkit-text-size-adjust: 100%;
   }

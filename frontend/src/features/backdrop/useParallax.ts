@@ -11,14 +11,15 @@ const LAYERS = {
  * 3D depth for the background: moves the `[data-parallax="page" | "hero"]` photo layers a
  * little with the mouse (eased) and with scroll. It writes the transform of those layers
  * only (not variables on <html>, which would restyle the whole page on every move).
- * Mouse only, never on touch, and off for reduced motion. Call it once.
+ * Mouse devices only (none on touch screens), and off for reduced motion. Call it once.
  */
 export function useParallax(): void {
   const reduce = usePrefersReducedMotion()
   const finePointer = useMediaQuery('(pointer: fine)')
 
   useEffect(() => {
-    if (reduce) return
+    // phones/tablets: no parallax at all (a sliding background feels unsteady while scrolling)
+    if (reduce || !finePointer) return
     let tx = 0
     let ty = 0
     let cx = 0
@@ -52,7 +53,7 @@ export function useParallax(): void {
       if (!raf) raf = requestAnimationFrame(tick)
     }
 
-    if (finePointer) window.addEventListener('pointermove', onPointer, { passive: true })
+    window.addEventListener('pointermove', onPointer, { passive: true })
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       window.removeEventListener('pointermove', onPointer)
