@@ -9,7 +9,6 @@ import { api } from '@/mocks/utils'
 import { renderRoutes, Stub } from '@/test/renderRoute'
 import { RequireAuth } from '@/features/auth'
 import { AppShell } from '@/features/shell'
-import { ComingSoonPage } from '@/features/shell/pages'
 import { HomePage } from './pages/HomePage'
 
 const routes: RouteObject[] = [
@@ -21,7 +20,7 @@ const routes: RouteObject[] = [
         element: <AppShell />,
         children: [
           { path: '/', element: <HomePage /> },
-          { path: '/pantry', element: <ComingSoonPage /> },
+          { path: '/pantry', element: <Stub name="مطبخي" /> },
           { path: '/chat', element: <Stub name="chat" /> },
         ],
       },
