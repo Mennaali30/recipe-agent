@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router'
 import { ArrowUpLeft, CalendarDays, MilkOff, Soup, Sparkles } from 'lucide-react'
-import { BorderBeam, HeroBackdrop } from '@/features/backdrop'
+import { HeroBackdrop, HeroEdge } from '@/features/backdrop'
 import { greeting } from '@/lib/format'
 
 const SUGGESTIONS = [
@@ -20,8 +20,7 @@ export function HomeHero({ name }: { name: string | undefined }) {
   return (
     <section className="relative isolate overflow-hidden rounded-card px-5 py-10 text-[#FFF5E6] [clip-path:inset(0_round_var(--radius-card))] sm:px-10 sm:py-14">
       <HeroBackdrop />
-      {/* a light travelling round the frame, one lap per photo */}
-      <BorderBeam />
+      <HeroEdge />
       <p className="inline-flex items-center gap-2 rounded-full border border-[#F6CF83]/35 bg-black/35 px-3 py-1.5 text-[13px] font-semibold text-[#F6CF83]">
         <Sparkles className="size-4" aria-hidden />
         {greeting()}

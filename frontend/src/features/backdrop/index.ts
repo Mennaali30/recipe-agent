@@ -1,6 +1,6 @@
 export { PageBackdrop } from './PageBackdrop'
 export { HeroBackdrop } from './HeroBackdrop'
-export { BorderBeam } from './BorderBeam'
+export { HeroEdge } from './HeroEdge'
 export { useBackdropRotation } from './useBackdropRotation'
 export { useBackdropStore } from './backdropStore'
 export { useParallax } from './useParallax'
