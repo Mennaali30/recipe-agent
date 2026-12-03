@@ -8,21 +8,8 @@
     <meta name="theme-color" content="#FAF5EC" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#15110D" media="(prefers-color-scheme: dark)" />
     <title>مطبخك</title>
-    <script>
-      // Apply the saved theme before React renders, so the page never flashes the wrong theme.
-      ;(function () {
-        try {
-          var saved = JSON.parse(localStorage.getItem('mk.theme') || '{}')
-          var pref = (saved.state && saved.state.preference) || 'system'
-          var dark =
-            pref === 'dark' ||
-            (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-          document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-        } catch (e) {
-          document.documentElement.dataset.theme = 'light'
-        }
-      })()
-    </script>
+    <!-- runs before React: applies the saved theme (blocking on purpose, tiny) -->
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

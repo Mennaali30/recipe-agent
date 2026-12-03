@@ -5,12 +5,14 @@ import { ChefAvatar } from '@/components/ui'
 export interface NavItem {
   to: string
   label: string
-  /** one line under the label (home quick actions, coming-soon pages) */
+  /** one line under the label (top bar page title, home quick actions) */
   description: string
   /** any SVG icon component (Lucide icons; the chef avatar for حسابي) */
   icon: ComponentType<SVGProps<SVGSVGElement>>
   /** shorter label for the phone bottom bar, where space is tight */
   shortLabel?: string
+  /** listed in the sidebar / phone menu (default true); false when the menu shows it another way */
+  inMenu?: boolean
   /** shown in the phone bottom bar (max 5) */
   inBottomBar?: boolean
 }
@@ -83,6 +85,8 @@ export const NAV_SECTIONS: NavSection[] = [
         label: 'حسابي',
         description: 'البيانات والحساسيات والباسورد',
         icon: ChefAvatar,
+        // the account card at the top of the menu already links here
+        inMenu: false,
       },
     ],
   },
