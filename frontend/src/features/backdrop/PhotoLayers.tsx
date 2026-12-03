@@ -8,9 +8,16 @@ type PhotoLayersProps = {
   dim: number
 }
 
-/** All photos stacked; the active one fades in (crossfade) and slowly zooms (Ken Burns). */
+const n = BACKDROPS.length
+
+/**
+ * All photos stacked; the active one fades in (crossfade) and slowly zooms (Ken Burns).
+ * Only the current, previous (still fading out) and next (preloading) layers have an image,
+ * so the browser downloads 3 photos up front instead of all of them.
+ */
 export function PhotoLayers({ dim }: PhotoLayersProps) {
   const index = useBackdropStore((s) => s.index)
+  const live = (i: number) => i === index || i === (index + 1) % n || i === (index - 1 + n) % n
   return (
     <>
       {BACKDROPS.map((b, i) => (
@@ -25,8 +32,8 @@ export function PhotoLayers({ dim }: PhotoLayersProps) {
           )}
           style={
             {
-              '--bg-small': `url(${b.small})`,
-              '--bg-large': `url(${b.src})`,
+              '--bg-small': live(i) ? `url(${b.small})` : 'none',
+              '--bg-large': live(i) ? `url(${b.src})` : 'none',
               transform: b.flip ? 'scaleX(-1)' : undefined,
               filter: `brightness(${dim}) saturate(0.92)`,
             } as CSSProperties
