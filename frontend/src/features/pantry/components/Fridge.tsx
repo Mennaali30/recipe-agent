@@ -56,7 +56,12 @@ export function Fridge({ groups, selectedId, onSelect }: FridgeProps) {
   )
 
   return (
-    <div className="grid grid-cols-1 gap-2.5 rounded-[30px] bg-[linear-gradient(135deg,var(--mk-shell-a),var(--mk-shell-b))] p-3 shadow-soft sm:grid-cols-[minmax(0,1fr)_minmax(0,.42fr)]">
+    // Always the navy "night" fridge, whatever the page theme: data-theme scopes the dark
+    // tokens (colours, text, dark: variants) to the fridge only.
+    <div
+      data-theme="dark"
+      className="grid grid-cols-1 gap-2.5 rounded-[30px] bg-[linear-gradient(135deg,var(--mk-shell-a),var(--mk-shell-b))] p-3 shadow-soft sm:grid-cols-[minmax(0,1fr)_minmax(0,.42fr)]"
+    >
       {/* main cabinet */}
       <div className="flex flex-col overflow-hidden rounded-[22px] bg-[linear-gradient(180deg,var(--mk-in-a),var(--mk-in-b))] shadow-[inset_0_0_0_6px_color-mix(in_oklab,var(--mk-shell-b)_70%,transparent),inset_0_18px_30px_-18px_rgb(0_0_0/.25)]">
         <section
