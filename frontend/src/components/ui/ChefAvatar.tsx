@@ -1,20 +1,19 @@
-import { useId } from 'react'
+import { useId, type ComponentProps } from 'react'
 import { cn } from '@/lib/cn'
 
-type ChefAvatarProps = {
-  /** width and height in px */
+type ChefAvatarProps = ComponentProps<'svg'> & {
+  /** width and height in px (a size class in `className` wins, so it also works as a nav icon) */
   size?: number
-  className?: string
 }
 
 /**
  * The account picture: a cheerful chef with a tall hat, a big curled mustache, a red
  * neckerchief and a double-buttoned white jacket, on saffron (soft gradients for depth).
- * Decorative (aria-hidden); put the account name next to it as text.
+ * Decorative (aria-hidden); put the account name next to it as text. Also the "حسابي" nav icon.
  *
  * @example <ChefAvatar size={44} />
  */
-export function ChefAvatar({ size = 44, className }: ChefAvatarProps) {
+export function ChefAvatar({ size = 44, className, ...rest }: ChefAvatarProps) {
   // gradient ids must be unique per instance (the avatar can appear twice on a page)
   const id = useId().replace(/:/g, '')
   const g = (name: string) => `${id}-${name}`
@@ -26,6 +25,7 @@ export function ChefAvatar({ size = 44, className }: ChefAvatarProps) {
       height={size}
       viewBox="0 0 48 48"
       aria-hidden
+      {...rest}
       className={cn('shrink-0 rounded-[30%] shadow-soft', className)}
     >
       <defs>

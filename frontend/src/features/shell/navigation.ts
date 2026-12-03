@@ -1,20 +1,14 @@
-import {
-  CalendarDays,
-  ChefHat,
-  House,
-  MessageCircle,
-  Refrigerator,
-  Store,
-  UserRound,
-  type LucideIcon,
-} from 'lucide-react'
+import { CalendarDays, ChefHat, House, MessageCircle, Refrigerator, Store } from 'lucide-react'
+import type { ComponentType, SVGProps } from 'react'
+import { ChefAvatar } from '@/components/ui'
 
 export interface NavItem {
   to: string
   label: string
   /** one line under the label (home quick actions, coming-soon pages) */
   description: string
-  icon: LucideIcon
+  /** any SVG icon component (Lucide icons; the chef avatar for حسابي) */
+  icon: ComponentType<SVGProps<SVGSVGElement>>
   /** shown in the phone bottom bar (max 5) */
   inBottomBar?: boolean
 }
@@ -84,7 +78,7 @@ export const NAV_SECTIONS: NavSection[] = [
         to: '/profile',
         label: 'حسابي',
         description: 'البيانات والحساسيات والباسورد',
-        icon: UserRound,
+        icon: ChefAvatar,
       },
     ],
   },

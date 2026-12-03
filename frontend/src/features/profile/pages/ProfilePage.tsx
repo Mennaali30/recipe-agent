@@ -1,6 +1,5 @@
 import { useMutationState } from '@tanstack/react-query'
-import { UserRound } from 'lucide-react'
-import { Card, PizzaLoader } from '@/components/ui'
+import { Card, ChefAvatar, PizzaLoader } from '@/components/ui'
 import { ErrorFallback } from '@/components/layout'
 import { useSession } from '@/features/auth'
 import { useProfileQuery } from '../api/queries'
@@ -24,9 +23,7 @@ export function ProfilePage() {
       <title>حسابي · مطبخك</title>
       <Card>
         <Card.Body className="flex-row items-center gap-3 p-5 sm:p-7">
-          <span className="grid size-12 place-items-center rounded-2xl bg-primary text-on-primary shadow-soft">
-            <UserRound className="size-6" aria-hidden />
-          </span>
+          <ChefAvatar size={48} />
           <div>
             <h1 className="text-2xl font-bold">حسابي</h1>
             <p className="text-sm text-muted">
