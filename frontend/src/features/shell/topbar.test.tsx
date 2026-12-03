@@ -42,7 +42,7 @@ describe('top bar', () => {
     const user = userEvent.setup()
     const { router } = open()
     const sidebar = await screen.findByRole('complementary', { name: 'القائمة الجانبية' }, SLOW)
-    const account = within(sidebar).getByRole('link', { name: 'حسابي: demo' })
+    const account = within(sidebar).getByRole('link', { name: 'حسابي: demo@matbakhak.app' })
     expect(account).toHaveAttribute('href', '/profile')
     expect(within(sidebar).getByText('demo@matbakhak.app')).toBeInTheDocument()
 
