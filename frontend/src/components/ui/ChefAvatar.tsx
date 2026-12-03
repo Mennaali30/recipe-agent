@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { cn } from '@/lib/cn'
 
 type ChefAvatarProps = {
@@ -7,12 +8,18 @@ type ChefAvatarProps = {
 }
 
 /**
- * The account picture: a smiling chef with a curled mustache and a tall hat, on saffron.
+ * The account picture: a cheerful chef with a tall hat, a big curled mustache, a red
+ * neckerchief and a double-buttoned white jacket, on saffron (soft gradients for depth).
  * Decorative (aria-hidden); put the account name next to it as text.
  *
  * @example <ChefAvatar size={44} />
  */
 export function ChefAvatar({ size = 44, className }: ChefAvatarProps) {
+  // gradient ids must be unique per instance (the avatar can appear twice on a page)
+  const id = useId().replace(/:/g, '')
+  const g = (name: string) => `${id}-${name}`
+  const url = (name: string) => `url(#${g(name)})`
+
   return (
     <svg
       width={size}
@@ -21,63 +28,129 @@ export function ChefAvatar({ size = 44, className }: ChefAvatarProps) {
       aria-hidden
       className={cn('shrink-0 rounded-[30%] shadow-soft', className)}
     >
-      <rect width="48" height="48" rx="14" fill="#c9922b" />
-      {/* jacket */}
-      <path d="M10 48c1-7 6-10.5 14-10.5S37 41 38 48z" fill="#fffaf2" />
-      <path d="M24 37.5v10.5" stroke="#e6d9c4" strokeWidth="1" />
-      <circle cx="21.2" cy="42.5" r=".9" fill="#c9922b" />
-      <circle cx="26.8" cy="42.5" r=".9" fill="#c9922b" />
-      {/* face and ears */}
-      <ellipse cx="24" cy="27.5" rx="8.6" ry="9.2" fill="#f3c9a1" />
-      <ellipse cx="15.6" cy="28" rx="1.6" ry="2.2" fill="#e8b48a" />
-      <ellipse cx="32.4" cy="28" rx="1.6" ry="2.2" fill="#e8b48a" />
-      {/* hat */}
-      <path d="M16.2 21.5h15.6v-3.6H16.2z" fill="#fffaf2" />
-      <path
-        d="M16.2 18c-3.6-.4-5.2-3.6-3.6-6.2 1.3-2.1 4-2.5 5.6-1.4.8-3 3.1-4.6 5.8-4.6s5 1.6 5.8 4.6c1.6-1.1 4.3-.7 5.6 1.4 1.6 2.6 0 5.8-3.6 6.2z"
-        fill="#ffffff"
-      />
-      <path
-        d="M20 17.6c.2-2 .9-3.4 1.8-4.4M27.8 17.6c-.2-2-.9-3.4-1.8-4.4"
-        stroke="#eadfcd"
-        strokeWidth=".9"
-        fill="none"
-        strokeLinecap="round"
-      />
-      <path d="M16.2 21.5h15.6" stroke="#eadfcd" strokeWidth=".8" />
-      {/* eyes and brows */}
-      <circle cx="20.6" cy="26.2" r="1.15" fill="#2b2117" />
-      <circle cx="27.4" cy="26.2" r="1.15" fill="#2b2117" />
-      <path
-        d="M18.9 23.9q1.7-1 3.3 0M25.8 23.9q1.7-1 3.3 0"
-        stroke="#2b2117"
-        strokeWidth=".9"
-        fill="none"
-        strokeLinecap="round"
-      />
-      {/* cheeks and nose */}
-      <circle cx="18.6" cy="29.6" r="1.4" fill="#ea9f86" opacity=".55" />
-      <circle cx="29.4" cy="29.6" r="1.4" fill="#ea9f86" opacity=".55" />
-      <path
-        d="M24 26.8q1.4 2.6-.2 3.4"
-        stroke="#d49a72"
-        strokeWidth=".9"
-        fill="none"
-        strokeLinecap="round"
-      />
-      {/* curled mustache */}
-      <path
-        d="M24 31.2c-1.6-1.6-4.6-1.9-6.6-.6-1.3.9-2.6 1-3.4.2.1 2.2 2.5 3.4 5 2.9 2.2-.4 3.8-1.6 5-2.5 1.2.9 2.8 2.1 5 2.5 2.5.5 4.9-.7 5-2.9-.8.8-2.1.7-3.4-.2-2-1.3-5-1-6.6.6z"
-        fill="#3b2416"
-      />
-      {/* smile */}
-      <path
-        d="M22.3 34.4q1.7 1.1 3.4 0"
-        stroke="#a85d48"
-        strokeWidth=".9"
-        fill="none"
-        strokeLinecap="round"
-      />
+      <defs>
+        <linearGradient id={g('bg')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#d9a441" />
+          <stop offset="1" stopColor="#b57f22" />
+        </linearGradient>
+        <linearGradient id={g('hat')} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset=".6" stopColor="#eef0f2" />
+          <stop offset="1" stopColor="#cfd3d8" />
+        </linearGradient>
+        <linearGradient id={g('band')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f4f5f7" />
+          <stop offset="1" stopColor="#d9dce0" />
+        </linearGradient>
+        <radialGradient id={g('skin')} cx=".45" cy=".4" r=".7">
+          <stop offset="0" stopColor="#ffd9bd" />
+          <stop offset=".7" stopColor="#f4bf98" />
+          <stop offset="1" stopColor="#e3a47c" />
+        </radialGradient>
+        <radialGradient id={g('nose')} cx=".4" cy=".35" r=".7">
+          <stop offset="0" stopColor="#ffc6a6" />
+          <stop offset="1" stopColor="#e89a78" />
+        </radialGradient>
+        <linearGradient id={g('jacket')} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#d6dade" />
+        </linearGradient>
+        <linearGradient id={g('red')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ef4b3c" />
+          <stop offset="1" stopColor="#c72a1f" />
+        </linearGradient>
+        <linearGradient id={g('stache')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4a3427" />
+          <stop offset="1" stopColor="#2a1c14" />
+        </linearGradient>
+        <clipPath id={g('clip')}>
+          <rect width="48" height="48" rx="14" />
+        </clipPath>
+      </defs>
+
+      <g clipPath={url('clip')}>
+        <rect width="48" height="48" fill={url('bg')} />
+        {/* jacket with double buttons */}
+        <path d="M7 48c.6-6.5 5-10.4 11-11.6h12c6 1.2 10.4 5.1 11 11.6z" fill={url('jacket')} />
+        <circle cx="19.2" cy="44" r=".75" fill="#1f1f22" />
+        <circle cx="28.8" cy="44" r=".75" fill="#1f1f22" />
+        <circle cx="18.2" cy="40.6" r=".7" fill="#1f1f22" />
+        <circle cx="29.8" cy="40.6" r=".7" fill="#1f1f22" />
+        {/* red neckerchief */}
+        <path
+          d="M17 36.2c2.2 1.4 4.6 2 7 2s4.8-.6 7-2l.6 1.6c-2.4 1.8-5 2.6-7.6 2.6s-5.2-.8-7.6-2.6z"
+          fill={url('red')}
+        />
+        <path d="M24 38.6l-2.6 5.6 2.6-1.6 2.6 1.6z" fill="#d8352a" />
+        <ellipse cx="24" cy="38.9" rx="1.6" ry="1.2" fill="#e63f31" />
+        {/* ears */}
+        <ellipse cx="14.6" cy="27.2" rx="2" ry="2.6" fill="#eeb08a" />
+        <ellipse cx="33.4" cy="27.2" rx="2" ry="2.6" fill="#eeb08a" />
+        <ellipse cx="14.9" cy="27.3" rx=".9" ry="1.4" fill="#dd9670" />
+        <ellipse cx="33.1" cy="27.3" rx=".9" ry="1.4" fill="#dd9670" />
+        {/* head */}
+        <path
+          d="M15.4 22c0-2 1-3 2.6-3h12c1.6 0 2.6 1 2.6 3v7.4c0 5.2-3.9 8.4-8.6 8.4s-8.6-3.2-8.6-8.4z"
+          fill={url('skin')}
+        />
+        {/* tall smooth hat */}
+        <path
+          d="M15.4 15.4C14.2 10.6 15 5 19.2 3.6c2.6-.9 7-.9 9.6 0 4.2 1.4 5 7 3.8 11.8z"
+          fill={url('hat')}
+        />
+        <path
+          d="M21.2 5.2c-1.6 2.4-1.8 6.2-1.2 9.6M27.4 5c.8 2.6.9 6.4.2 9.8"
+          stroke="#c9ced4"
+          strokeWidth=".7"
+          fill="none"
+          strokeLinecap="round"
+          opacity=".8"
+        />
+        <path d="M15.6 15h16.8v5.4H15.6z" fill={url('band')} />
+        <path d="M15.6 20.4h16.8" stroke="#b9bec5" strokeWidth=".5" />
+        {/* thick brows */}
+        <path
+          d="M18.4 23.4c.9-1.3 2.9-1.6 4-.6-.9-.2-2.4 0-3.3.9z"
+          fill="#2a1c14"
+          stroke="#2a1c14"
+          strokeWidth=".6"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M29.6 23.4c-.9-1.3-2.9-1.6-4-.6.9-.2 2.4 0 3.3.9z"
+          fill="#2a1c14"
+          stroke="#2a1c14"
+          strokeWidth=".6"
+          strokeLinejoin="round"
+        />
+        {/* eyes */}
+        <ellipse cx="20.6" cy="26" rx="1.6" ry="1.85" fill="#fff" />
+        <ellipse cx="27.4" cy="26" rx="1.6" ry="1.85" fill="#fff" />
+        <circle cx="21" cy="26.2" r="1.05" fill="#4a2a17" />
+        <circle cx="27.8" cy="26.2" r="1.05" fill="#4a2a17" />
+        <circle cx="21" cy="26.2" r=".5" fill="#120a06" />
+        <circle cx="27.8" cy="26.2" r=".5" fill="#120a06" />
+        <circle cx="21.35" cy="25.75" r=".32" fill="#fff" />
+        <circle cx="28.15" cy="25.75" r=".32" fill="#fff" />
+        {/* open smile */}
+        <path d="M20.2 32.1c1.1 3 6.5 3 7.6 0-2.5.7-5.1.7-7.6 0z" fill="#7a2a22" />
+        <path d="M20.6 32.25c2.2.55 4.6.55 6.8 0l-.35.9c-2.05.45-4.05.45-6.1 0z" fill="#fff" />
+        {/* round nose */}
+        <ellipse cx="24" cy="29" rx="2.2" ry="1.9" fill={url('nose')} />
+        <ellipse cx="23.3" cy="28.4" rx=".6" ry=".45" fill="#fff" opacity=".45" />
+        {/* big curled mustache */}
+        <path
+          d="M24 30.4c-1.4-1.2-3.6-1.5-5.6-.7-1.4.6-2.3 1.5-3.5 1.4-.7 0-1.1-.5-1.2-1.1-.4 1.6.6 3 2.3 3.3 2.2.4 4.2-.4 5.5-1.3.9-.6 1.8-1 2.5-1 .7 0 1.6.4 2.5 1 1.3.9 3.3 1.7 5.5 1.3 1.7-.3 2.7-1.7 2.3-3.3-.1.6-.5 1.1-1.2 1.1-1.2.1-2.1-.8-3.5-1.4-2-.8-4.2-.5-5.6.7z"
+          fill={url('stache')}
+        />
+        <path
+          d="M17 30.9c1.6-.5 3.4-.4 5 .4M31 30.9c-1.6-.5-3.4-.4-5 .4"
+          stroke="#6b4c3a"
+          strokeWidth=".35"
+          fill="none"
+          opacity=".7"
+        />
+      </g>
     </svg>
   )
 }
