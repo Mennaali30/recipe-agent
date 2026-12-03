@@ -1,7 +1,6 @@
 import { Link } from 'react-router'
 import { Menu } from 'lucide-react'
 import { IconButton, Logo } from '@/components/ui'
-import { RotationLine } from '@/features/backdrop'
 import { useScrolled } from '@/hooks'
 import { cn } from '@/lib/cn'
 import { AccountMenu } from './AccountMenu'
@@ -13,7 +12,7 @@ import { QuickAsk } from './QuickAsk'
  * - start: where you are (page icon, name, one line) on desktop; the menu button on phones
  * - centre: the logo, steam rising from the pot
  * - end: "اسأل مطبخك" (Ctrl+K) and the account menu (email, حسابي, theme, log out)
- * It condenses once you scroll, and a thin saffron line counts down to the next photo.
+ * It condenses once you scroll.
  */
 export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const scrolled = useScrolled(24)
@@ -51,9 +50,6 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
         <QuickAsk />
         <AccountMenu />
       </div>
-
-      {/* countdown to the next background photo (the photos rotate on their own) */}
-      <RotationLine axis="x" className="inset-x-6 bottom-0" />
     </header>
   )
 }
