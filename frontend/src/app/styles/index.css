@@ -92,7 +92,9 @@
   --mk-warn-ink: var(--mk-warn);
   --mk-bad-ink: var(--mk-bad);
 
-  --mk-veil: 70%;
+  /* calmer page photo in dark mode, so it doesn't compete with the hero photo above it */
+  --mk-veil: 76%;
+  --mk-photo-dim: 0.55;
 
   --mk-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 34px -10px rgb(0 0 0 / 0.65);
 

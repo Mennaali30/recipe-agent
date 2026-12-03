@@ -4,8 +4,8 @@ import { useBackdropStore } from './backdropStore'
 import { BACKDROPS } from './backgrounds'
 
 type PhotoLayersProps = {
-  /** brightness of the photo (0-1): the approved values are 0.7 for the page, 0.78 for the hero */
-  dim: number
+  /** brightness of the photo, 0-1 or a CSS variable such as `var(--mk-photo-dim)` (per theme) */
+  dim: number | string
   /** slow Ken Burns zoom on the active photo (only where the photo is clearly visible) */
   zoom?: boolean
 }
@@ -45,7 +45,11 @@ export function PhotoLayers({ dim, zoom = false }: PhotoLayersProps) {
           }
         />
       ))}
-      <div aria-hidden className="absolute inset-0 bg-black" style={{ opacity: 1 - dim }} />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-black"
+        style={{ opacity: typeof dim === 'number' ? 1 - dim : `calc(1 - ${dim})` }}
+      />
     </>
   )
 }
