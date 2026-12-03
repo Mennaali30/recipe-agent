@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from 'react-router'
 import { ArrowRight, Clock3, Flame, MessageCircle, Users, type LucideIcon } from 'lucide-react'
 import { Pill } from '@/components/ui'
-import { HeroBackdrop } from '@/features/backdrop'
+import { HeroBackdrop, HeroEdge } from '@/features/backdrop'
 import type { RecipeDetail } from '@/types/api'
 import { categoryLabel } from '../../labels'
 
@@ -25,6 +25,7 @@ export function RecipeHero({ recipe }: { recipe: RecipeDetail }) {
   return (
     <section className="relative isolate overflow-hidden rounded-card px-5 py-8 text-[#FFF5E6] [clip-path:inset(0_round_var(--radius-card))] sm:px-9 sm:py-10">
       <HeroBackdrop />
+      <HeroEdge />
       <button
         type="button"
         onClick={goBack}
