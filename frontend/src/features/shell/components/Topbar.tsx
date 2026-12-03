@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { Menu } from 'lucide-react'
 import { IconButton, Logo } from '@/components/ui'
-import { ROTATE_MS, useBackdropStore } from '@/features/backdrop'
+import { RotationLine } from '@/features/backdrop'
 import { useScrolled } from '@/hooks'
 import { cn } from '@/lib/cn'
 import { AccountMenu } from './AccountMenu'
@@ -17,7 +17,6 @@ import { QuickAsk } from './QuickAsk'
  */
 export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const scrolled = useScrolled(24)
-  const photo = useBackdropStore((s) => s.index)
 
   return (
     <header
@@ -54,12 +53,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
       </div>
 
       {/* countdown to the next background photo (the photos rotate on their own) */}
-      <span
-        key={photo}
-        aria-hidden
-        className="pointer-events-none absolute inset-x-6 bottom-0 h-0.5 origin-right rounded-full bg-linear-to-l from-primary/0 via-primary/70 to-primary/0 motion-reduce:hidden"
-        style={{ animation: `mk-fill ${ROTATE_MS}ms linear both` }}
-      />
+      <RotationLine axis="x" className="inset-x-6 bottom-0" />
     </header>
   )
 }

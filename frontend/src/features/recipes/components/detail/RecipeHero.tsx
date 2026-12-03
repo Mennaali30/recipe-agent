@@ -23,7 +23,7 @@ export function RecipeHero({ recipe }: { recipe: RecipeDetail }) {
   ]
 
   return (
-    <section className="relative isolate overflow-hidden rounded-card px-5 py-8 text-[#FFF5E6] sm:px-9 sm:py-10">
+    <section className="relative isolate overflow-hidden rounded-card px-5 py-8 text-[#FFF5E6] [clip-path:inset(0_round_var(--radius-card))] sm:px-9 sm:py-10">
       <HeroBackdrop />
       <button
         type="button"
