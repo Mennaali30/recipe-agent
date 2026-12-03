@@ -5,7 +5,6 @@
 export { RequireAuth } from './components/RequireAuth'
 export { PublicOnly } from './components/PublicOnly'
 export { AuthSync } from './components/AuthSync'
-export { UserMenu } from './components/UserMenu'
 export { ResendVerification } from './components/ResendVerification'
 export { FormAlert } from './components/FormAlert'
 export { PasswordInput } from './components/PasswordInput'
