@@ -34,7 +34,7 @@ export function FridgeItem({ item, zone, selected, onSelect, tall = false }: Fri
       onClick={() => onSelect(item)}
       className={cn(
         'group relative flex flex-col items-center transition duration-200 hover:-translate-y-1.5 focus-visible:-translate-y-1.5',
-        tall ? 'w-16' : 'w-[84px]',
+        tall ? 'w-10 sm:w-16' : 'w-[60px] sm:w-[84px]',
         selected && '-translate-y-1.5',
       )}
     >
@@ -48,9 +48,9 @@ export function FridgeItem({ item, zone, selected, onSelect, tall = false }: Fri
       />
       <span
         className={cn(
-          'relative flex w-full flex-col items-center gap-0.5 overflow-hidden border bg-surface/90 px-1.5 py-2 shadow-[0_6px_10px_-6px_rgb(0_0_0/.3)]',
+          'relative flex w-full flex-col items-center gap-0.5 overflow-hidden border bg-surface/90 px-1 py-1.5 shadow-[0_6px_10px_-6px_rgb(0_0_0/.3)] sm:px-1.5 sm:py-2',
           tall
-            ? 'min-h-24 justify-end rounded-t-2xl rounded-b-xl'
+            ? 'min-h-[4.5rem] justify-end rounded-t-xl rounded-b-lg sm:min-h-24 sm:rounded-t-2xl sm:rounded-b-xl'
             : 'rounded-t-[10px] rounded-b-[14px]',
           selected ? 'border-primary ring-[3px] ring-primary/25' : 'border-line/80',
         )}
@@ -60,21 +60,21 @@ export function FridgeItem({ item, zone, selected, onSelect, tall = false }: Fri
         <span
           aria-hidden
           className={cn(
-            'absolute end-1 top-1 size-3 rounded-full border-2 border-surface',
+            'absolute end-0.5 top-0.5 size-2.5 rounded-full border-2 border-surface sm:end-1 sm:top-1 sm:size-3',
             STICKER[status.state],
           )}
         />
         <span
           aria-hidden
-          className="grid size-8 place-items-center rounded-[10px]"
+          className="grid size-6 place-items-center rounded-lg sm:size-8 sm:rounded-[10px]"
           style={{ background: `color-mix(in oklab, ${color} 16%, transparent)`, color }}
         >
-          <ItemIcon identity={item.identity} name={item.name} className="size-4" />
+          <ItemIcon identity={item.identity} name={item.name} className="size-3.5 sm:size-4" />
         </span>
-        <span className="max-w-full truncate text-[12.5px] leading-tight font-semibold">
+        <span className="max-w-full truncate text-[10.5px] leading-tight font-semibold sm:text-[12.5px]">
           {item.name}
         </span>
-        <span className="max-w-full truncate text-[11px] text-muted tabular">
+        <span className="max-w-full truncate text-[9.5px] text-muted tabular sm:text-[11px]">
           {displayQuantity(item)}
         </span>
       </span>

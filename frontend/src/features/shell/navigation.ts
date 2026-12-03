@@ -9,6 +9,8 @@ export interface NavItem {
   description: string
   /** any SVG icon component (Lucide icons; the chef avatar for حسابي) */
   icon: ComponentType<SVGProps<SVGSVGElement>>
+  /** shorter label for the phone bottom bar, where space is tight */
+  shortLabel?: string
   /** shown in the phone bottom bar (max 5) */
   inBottomBar?: boolean
 }
@@ -33,6 +35,7 @@ export const NAV_SECTIONS: NavSection[] = [
       {
         to: '/chat',
         label: 'اسأل مطبخك',
+        shortLabel: 'اسأل',
         description: 'قول اللي عندك وخد وصفات على طول',
         icon: MessageCircle,
         inBottomBar: true,
@@ -54,6 +57,7 @@ export const NAV_SECTIONS: NavSection[] = [
       {
         to: '/meal-plans',
         label: 'خطة الوجبات',
+        shortLabel: 'الخطة',
         description: 'خطة الأسبوع على قد ميزانيتك وقايمة المشتريات',
         icon: CalendarDays,
         inBottomBar: true,
