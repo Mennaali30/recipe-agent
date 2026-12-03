@@ -38,12 +38,8 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
         aria-label="مطبخك، الرئيسية"
         className="justify-self-center rounded-xl transition hover:opacity-95"
       >
-        <span className="hidden sm:block">
-          <Logo animated compact={scrolled} />
-        </span>
-        <span className="block sm:hidden">
-          <Logo withText={false} animated />
-        </span>
+        {/* the full logo (mark, name, tagline) on every screen size, phones included */}
+        <Logo animated compact={scrolled} />
       </Link>
 
       <div className="flex items-center justify-end gap-2">
