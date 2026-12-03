@@ -38,23 +38,19 @@ describe('top bar', () => {
     expect(within(bar).getByRole('link', { name: 'مطبخك، الرئيسية' })).toHaveAttribute('href', '/')
   })
 
-  it('opens the account menu: email, حسابي, theme, log out', async () => {
+  it('shows the account in the sidebar, logs out from there, and switches the theme', async () => {
     const user = userEvent.setup()
     const { router } = open()
-    await user.click(await screen.findByRole('button', { name: /حسابك/ }, SLOW))
-    const menu = screen.getByRole('menu', { name: 'حسابك' })
-    expect(within(menu).getByText('demo@matbakhak.app')).toBeInTheDocument()
+    const sidebar = await screen.findByRole('complementary', { name: 'القائمة الجانبية' }, SLOW)
+    const account = within(sidebar).getByRole('link', { name: 'حسابي: demo' })
+    expect(account).toHaveAttribute('href', '/profile')
+    expect(within(sidebar).getByText('demo@matbakhak.app')).toBeInTheDocument()
 
-    await user.keyboard('{Escape}')
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    const bar = screen.getByRole('banner')
+    await user.click(within(bar).getByRole('button', { name: 'الوضع الغامق' }))
+    await user.click(within(bar).getByRole('button', { name: 'الوضع الفاتح' }))
 
-    await user.click(screen.getByRole('button', { name: /حسابك/ }))
-    await user.click(screen.getByRole('menuitem', { name: 'حسابي' }))
-    expect(await screen.findByRole('heading', { name: 'صفحة حسابي' })).toBeInTheDocument()
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: /حسابك/ }))
-    await user.click(screen.getByRole('menuitem', { name: 'تسجيل الخروج' }))
+    await user.click(within(sidebar).getByRole('button', { name: 'تسجيل الخروج' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'), SLOW)
     expect(tokenStorage.get()).toBeNull()
   })

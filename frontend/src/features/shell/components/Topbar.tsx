@@ -2,8 +2,8 @@ import { Link } from 'react-router'
 import { Menu } from 'lucide-react'
 import { IconButton, Logo } from '@/components/ui'
 import { useScrolled } from '@/hooks'
+import { ThemeToggle } from '@/features/theme'
 import { cn } from '@/lib/cn'
-import { AccountMenu } from './AccountMenu'
 import { PageTitle } from './PageTitle'
 import { QuickAsk } from './QuickAsk'
 
@@ -11,7 +11,7 @@ import { QuickAsk } from './QuickAsk'
  * The top bar, three columns with the logo in the exact centre:
  * - start: where you are (page icon, name, one line) on desktop; the menu button on phones
  * - centre: the logo, steam rising from the pot
- * - end: "اسأل مطبخك" (Ctrl+K) and the account menu (email, حسابي, theme, log out)
+ * - end: "اسأل مطبخك" (Ctrl+K) and the light/dark switch (account and log out live in the sidebar)
  * It condenses once you scroll.
  */
 export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
@@ -48,7 +48,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
 
       <div className="flex items-center justify-end gap-2">
         <QuickAsk />
-        <AccountMenu />
+        <ThemeToggle />
       </div>
     </header>
   )
