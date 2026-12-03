@@ -199,10 +199,10 @@
 /* ---------------------------------------------------------------------------
    Shared utilities
    --------------------------------------------------------------------------- */
+/* Frosted card without backdrop-filter: a live blur over the moving photo was redrawn on
+   every frame and made scrolling lag on laptops and phones. A denser fill looks the same. */
 @utility glass {
-  background: color-mix(in oklab, var(--mk-surface) 80%, transparent);
-  backdrop-filter: blur(16px) saturate(1.1);
-  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  background: color-mix(in oklab, var(--mk-surface) 90%, transparent);
   border: 1px solid color-mix(in oklab, var(--mk-line) 80%, transparent);
   box-shadow: var(--mk-shadow);
 }

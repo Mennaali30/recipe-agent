@@ -31,7 +31,7 @@ export function PendingCard({
       role="alertdialog"
       aria-labelledby="pending-title"
       aria-describedby="pending-summary"
-      className="mx-auto flex w-full max-w-xl flex-col gap-3 rounded-2xl border border-warn/45 bg-warn/10 p-4 shadow-soft backdrop-blur-md"
+      className="mx-auto flex w-full max-w-xl flex-col gap-3 rounded-2xl border border-warn/45 bg-warn/10 p-4 shadow-soft"
     >
       <p id="pending-title" className="flex items-center gap-2 text-sm font-semibold text-warn-ink">
         <ShieldAlert className="size-5" aria-hidden />

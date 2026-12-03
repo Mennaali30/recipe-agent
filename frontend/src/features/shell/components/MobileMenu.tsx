@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 import { IconButton, Logo } from '@/components/ui'
+import { ThemeToggle } from '@/features/theme'
 import { SidebarNav } from './SidebarNav'
 
 type MobileMenuProps = {
@@ -29,14 +30,17 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
       aria-label="القايمة"
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className="ms-auto me-0 h-dvh max-h-dvh w-[min(20rem,85vw)] max-w-none rounded-none rounded-s-card border-y-0 border-e-0 p-0 text-fg glass backdrop:bg-black/40 backdrop:backdrop-blur-sm lg:hidden"
+      className="ms-auto me-0 h-dvh max-h-dvh w-[min(20rem,85vw)] max-w-none rounded-none rounded-s-card border-y-0 border-e-0 p-0 text-fg glass backdrop:bg-black/50 lg:hidden"
     >
       <div className="flex h-full flex-col gap-6 p-4">
         <div className="flex items-center justify-between">
           <Logo />
-          <IconButton label="اقفل القايمة" onClick={onClose}>
-            <X />
-          </IconButton>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <IconButton label="اقفل القايمة" onClick={onClose}>
+              <X />
+            </IconButton>
+          </div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
           <SidebarNav onNavigate={onClose} />

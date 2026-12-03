@@ -20,7 +20,7 @@ export function HomeHero({ name }: { name: string | undefined }) {
   return (
     <section className="relative isolate overflow-hidden rounded-card px-5 py-10 text-[#FFF5E6] sm:px-10 sm:py-14">
       <HeroBackdrop />
-      <p className="inline-flex items-center gap-2 rounded-full border border-[#F6CF83]/35 bg-white/10 px-3 py-1.5 text-[13px] font-semibold text-[#F6CF83] backdrop-blur-sm">
+      <p className="inline-flex items-center gap-2 rounded-full border border-[#F6CF83]/35 bg-black/35 px-3 py-1.5 text-[13px] font-semibold text-[#F6CF83]">
         <Sparkles className="size-4" aria-hidden />
         {greeting()}
         {name ? `، ${name}` : ''}
@@ -31,7 +31,7 @@ export function HomeHero({ name }: { name: string | undefined }) {
 
       <form
         action={(form) => ask(String(form.get('q') ?? ''))}
-        className="mt-7 flex max-w-xl items-center gap-2 rounded-2xl border border-white/20 bg-black/30 p-2 backdrop-blur-md"
+        className="mt-7 flex max-w-xl items-center gap-2 rounded-2xl border border-white/20 bg-black/45 p-2"
       >
         <label htmlFor="home-ask" className="sr-only">
           اكتب المكونات اللي عندك
@@ -58,7 +58,7 @@ export function HomeHero({ name }: { name: string | undefined }) {
             key={text}
             type="button"
             onClick={() => ask(text)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-black/30 px-3 py-1.5 text-[13px] text-[#F3E3CC] backdrop-blur-sm transition hover:border-[#F2BE5C] hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-black/45 px-3 py-1.5 text-[13px] text-[#F3E3CC] transition hover:border-[#F2BE5C] hover:text-white"
           >
             <Icon className="size-4" aria-hidden />
             {text}

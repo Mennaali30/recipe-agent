@@ -18,10 +18,7 @@ export function Notice({
 }) {
   const { box, Icon, icon } = STYLES[tone]
   return (
-    <div
-      role="status"
-      className={cn('flex gap-2.5 rounded-2xl border p-3 text-[13.5px] backdrop-blur-md', box)}
-    >
+    <div role="status" className={cn('flex gap-2.5 rounded-2xl border p-3 text-[13.5px]', box)}>
       <Icon className={cn('mt-0.5 size-4 shrink-0', icon)} aria-hidden />
       <div className="min-w-0 flex-1">{children}</div>
     </div>

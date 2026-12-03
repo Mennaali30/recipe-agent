@@ -10,11 +10,8 @@ export function HeroBackdrop() {
       <div
         aria-hidden
         className="absolute -inset-16 -z-20"
-        style={{
-          transform:
-            'translate3d(calc(var(--mk-mx, 0px) * 2.2), calc(var(--mk-my, 0px) * 2.2 + var(--mk-sy, 0px) * -1.6), 0) scale(1.08)',
-          willChange: 'transform',
-        }}
+        data-parallax="hero"
+        style={{ transform: 'scale(1.08)', willChange: 'transform' }}
       >
         <PhotoLayers dim={0.78} />
       </div>

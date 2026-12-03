@@ -1,6 +1,5 @@
 export { PageBackdrop } from './PageBackdrop'
 export { HeroBackdrop } from './HeroBackdrop'
-export { BackdropPicker } from './BackdropPicker'
 export { useBackdropRotation } from './useBackdropRotation'
 export { useParallax } from './useParallax'
 export { BACKDROPS, ROTATE_MS, type Backdrop } from './backgrounds'
