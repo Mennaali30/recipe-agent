@@ -1,0 +1,26 @@
+services:
+  backend:
+    build: .
+    env_file: .env
+    environment:
+      RECIPE_APP_URL: http://localhost:8080
+      RECIPE_AGENT_DB_URL: sqlite:////state/recipe_agent.db
+      RECIPE_MEMORY_PATH: /state/profiles.json
+    volumes:
+      - recipe_state:/state
+      - ./data:/app/data
+
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+volumes:
+  recipe_state:

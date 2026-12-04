@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+frontend
+notebooks
+tests
+docs
+requirements-dev.txt
+*.png
+*.md
+**/node_modules
+**/__pycache__
+.venv
