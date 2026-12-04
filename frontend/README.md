@@ -39,10 +39,9 @@ The backend lives on the `chat-planner` branch. A separate folder keeps it apart
 git worktree add ../recipe-agent-backend origin/chat-planner --detach
 cd ../recipe-agent-backend
 py -3.12 -m venv .venv                     # or: uv venv --python 3.12 .venv
-.venv/Scripts/pip install -r requirements.txt fastapi uvicorn
+.venv/Scripts/pip install -r requirements.txt
 ```
 
-`fastapi` and `uvicorn` are not in the backend's `requirements.txt` yet, so they are installed by hand.
 
 For the chat, put your Gemini key in `../recipe-agent-backend/.env` (never commit it):
 
