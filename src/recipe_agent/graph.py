@@ -10,7 +10,8 @@ from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
-from recipe_agent import cache, memory, tools, verifier
+from recipe_agent import cache, egypt_store, memory, textfix, tools, verifier
+from recipe_agent.allergy import extract_allergies
 from recipe_agent.agents import (
     MAX_MEALS,
     parse_request,
@@ -40,10 +41,18 @@ class GraphState(TypedDict, total=False):
     verifier_report: dict
     fallback: str
     plan_info: dict
+    egypt_note: str
+    dish_blocked: list
+    dish_note: str
 
 
 def parse_node(state: GraphState) -> dict:
-    return {"request": parse_request(state["text"]), "attempt": 0}
+    req = parse_request(state["text"])
+    # Allergies named in the raw message are added by code, whatever the LLM extracted.
+    req.exclude_ingredients = list(
+        dict.fromkeys([*req.exclude_ingredients, *extract_allergies(state["text"])])
+    )
+    return {"request": req, "attempt": 0}
 
 
 def memory_node(state: GraphState) -> dict:
@@ -51,15 +60,20 @@ def memory_node(state: GraphState) -> dict:
     req = state["request"]
     uid = state.get("user_id") or "default"
     event = None
-    if req.forget_memory:
-        memory.forget(uid)
-        saved = []
-        event = "forgotten"
-    elif req.remember and req.exclude_ingredients:
-        saved = memory.remember_exclusions(uid, req.exclude_ingredients)
-        event = "saved"
-    else:
-        saved = memory.get_exclusions(uid)
+    saved = []
+    try:
+        if req.forget_memory:
+            memory.forget(uid)
+            event = "forgotten"
+        elif req.remember and req.exclude_ingredients:
+            saved = memory.remember_exclusions(uid, req.exclude_ingredients)
+            event = "saved"
+        else:
+            saved = memory.get_exclusions(uid)
+    except memory.MemoryReadError:
+        # The file is left untouched. Allergies from this message still apply.
+        log.exception("saved allergies could not be read")
+        event = "memory_error"
     req.exclude_ingredients = list(dict.fromkeys([*req.exclude_ingredients, *saved]))
     return {"request": req, "saved_exclusions": saved, "memory_event": event}
 
@@ -73,10 +87,11 @@ def search_node(state: GraphState) -> dict:
         exclude=req.exclude_ingredients,  # never relaxed: allergies stay enforced
         top_k=TOP_K,
         candidates=CANDIDATES[min(attempt, len(CANDIDATES) - 1)],
+        lang=req.language,
     )
     for recipe in found:
-        recipe["instructions"] = tools.get_instructions(recipe["recipe_id"])
-    shopping = tools.shopping_list([r["missing"] for r in found])
+        recipe["instructions"] = tools.get_instructions(recipe["recipe_id"], lang=req.language)
+    shopping = tools.priced_shopping(found, req.language)
     return {"recipes": found, "shopping": shopping, "attempt": attempt + 1}
 
 
@@ -93,16 +108,17 @@ def plan_node(state: GraphState) -> dict:
         exclude=req.exclude_ingredients,
         top_k=PLAN_SHORTLIST,
         candidates=200,
+        lang=req.language,
     )
     planned, source = plan_meals(shortlist, n)
     recipes = []
     for day, recipe in enumerate(planned, 1):
         recipe = dict(recipe)
         recipe["day"] = day
-        recipe["instructions"] = tools.get_instructions(recipe["recipe_id"])
+        recipe["instructions"] = tools.get_instructions(recipe["recipe_id"], lang=req.language)
         recipe["substitutions"] = []
         recipes.append(recipe)
-    shopping = tools.shopping_list([r["missing"] for r in recipes])
+    shopping = tools.priced_shopping(recipes, req.language)
     return {
         "recipes": recipes,
         "shopping": shopping,
@@ -115,7 +131,7 @@ def substitute_node(state: GraphState) -> dict:
     try:
         plan = plan_substitutions(state["request"], state["recipes"])
     except Exception as exc:
-        log.warning("substitution step skipped: %s", type(exc).__name__)
+        log.warning("substitution step skipped: %s: %s", type(exc).__name__, exc)
         plan = []
     by_recipe = {}
     for item in plan:
@@ -130,10 +146,82 @@ def substitute_node(state: GraphState) -> dict:
     return {"recipes": recipes}
 
 
+def dish_node(state: GraphState) -> dict:
+    """Code only (no LLM): a message with no ingredients may name a dish ("عايز كشري").
+
+    Looks the dish up in the curated Egyptian recipes. Allergies and the time limit are applied;
+    if every match is removed by an allergy, the user is told that, not shown the recipe.
+    """
+    req = state["request"]
+    try:
+        found, blocked = egypt_store.find_by_name(
+            state["text"], exclude=req.exclude_ingredients, max_minutes=req.max_minutes, lang=req.language
+        )
+    except Exception:
+        log.exception("dish lookup skipped")
+        return {"recipes": []}
+    if not found and blocked:
+        ar = req.language == "ar"
+        names = "، ".join(blocked[:3]) if ar else ", ".join(blocked[:3])
+        return {
+            "recipes": [],
+            "dish_blocked": blocked,
+            "answer": (
+                f"الوصفة اللي بتدوري عليها ({names}) فيها مكون بتتجنبيه بسبب الحساسية، فمش هعرضها."
+                if ar else
+                f"The dish you asked for ({names}) contains something you avoid because of your allergies, so I will not show it."
+            ),
+        }
+    if not found:
+        query = egypt_store.dish_query(state["text"])
+        if query:
+            return _international_for_dish(state, query)
+    recipes = []
+    for recipe in found:
+        recipe = dict(recipe)
+        recipe["instructions"] = tools.get_instructions(recipe["recipe_id"], lang=req.language)
+        recipe["substitutions"] = []
+        recipes.append(recipe)
+    return {"recipes": recipes, "shopping": tools.priced_shopping(recipes, req.language)}
+
+
+def _international_for_dish(state, query: str) -> dict:
+    """No Egyptian recipe has this name: say so first, then show close international recipes (no EGP cost).
+    Nothing is invented; the allergy filter and time limit still apply."""
+    req = state["request"]
+    ar = req.language == "ar"
+    try:
+        found = tools.find_international_by_name(query, max_minutes=req.max_minutes, exclude=req.exclude_ingredients)
+    except Exception:
+        log.exception("international dish lookup skipped")
+        found = []
+    note = (f"مفيش وصفة مصرية لـ«{query}» في مجموعتنا." if ar
+            else f"There is no Egyptian recipe for \"{query}\" in our collection.")
+    if not found:
+        more = (" ومالقيتش وصفة عالمية قريبة منها. قوليلي المكونات اللي عندك وأرشحلك حاجة." if ar
+                else " I also found no close international recipe. Tell me the ingredients you have and I will suggest something.")
+        return {"recipes": [], "dish_blocked": [], "answer": note + more}
+    note += (" دي أقرب وصفات عالمية (ومعهاش تكلفة بالجنيه):" if ar
+             else " These are the closest international recipes (no EGP cost):")
+    recipes = []
+    for recipe in found:
+        recipe = dict(recipe)
+        recipe["instructions"] = tools.get_instructions(recipe["recipe_id"], lang=req.language)
+        recipe["substitutions"] = []
+        recipes.append(recipe)
+    return {"recipes": recipes, "shopping": tools.priced_shopping(recipes, req.language), "dish_note": note}
+
+
+def after_dish(state: GraphState) -> str:
+    if state.get("recipes"):
+        return "verify"
+    return "end" if state.get("dish_blocked") is not None else "clarify"
+
+
 def verify_node(state: GraphState) -> dict:
     """Code only (no LLM): re-check the final recipes against the allergies before writing."""
     kept, issues = verifier.verify_recipes(state["request"], state["recipes"])
-    shopping = tools.shopping_list([r["missing"] for r in kept])
+    shopping = tools.priced_shopping(kept, state["request"].language)
     update = {"recipes": kept, "shopping": shopping, "verifier_report": {"removed": issues}}
     if state.get("plan_info"):
         update["plan_info"] = {**state["plan_info"], "planned": len(kept)}
@@ -165,6 +253,12 @@ def clarify_node(state: GraphState) -> dict:
         )
     elif event == "forgotten":
         parts.append("تمام، مسحت الحساسيات المحفوظة." if ar else "Done, I cleared your saved allergies.")
+    elif event == "memory_error":
+        parts.append(
+            "معرفتش أقرا الحساسيات المحفوظة (الملف ماتمسحش). اكتبي الحساسية في رسالتك وهتتطبق."
+            if ar
+            else "I could not read your saved allergies (the file was not changed). Write the allergy in your message and it will be applied."
+        )
     elif req.remember:  # asked to remember, but there was nothing to save
         parts.append(
             "مقدرتش أحدد إيه اللي أحفظه. قوليلي الحساسية بالاسم، مثلاً: افتكري إني عندي حساسية من اللبن."
@@ -192,8 +286,29 @@ def clarify_node(state: GraphState) -> dict:
     return {"answer": "\n\n".join(parts)}
 
 
+def _with_egypt_note(note, answer: str) -> str:
+    """The no-Egyptian-match note always sits at the top of the answer."""
+    return f"{note}\n\n{answer}" if note else answer
+
+
 def respond_node(state: GraphState) -> dict:
-    """Write the answer with the LLM; if that fails, build a plain answer from the data."""
+    """Write the answer with the LLM; if that fails, build a plain answer from the data.
+
+    When none of the verified recipes is Egyptian, a short code-written note (in the user's
+    language) is prepended: it says the shown recipes are international alternatives and
+    names the closest Egyptian recipe when only the time limit excluded it.
+    """
+    note = state.get("dish_note")
+    try:
+        note = note or egypt_store.no_match_note(
+            state["recipes"],
+            state["request"].ingredients,
+            max_minutes=state["request"].max_minutes,
+            exclude=state["request"].exclude_ingredients,
+            lang=state["request"].language,
+        )
+    except Exception:  # the note is a nicety; never lose the answer over it
+        log.exception("Egyptian no-match note skipped")
     try:
         text = write_answer(
             state["request"],
@@ -203,19 +318,32 @@ def respond_node(state: GraphState) -> dict:
             memory_event=state.get("memory_event"),
             plan=state.get("plan_info"),
         )
-        return {"answer": text, "fallback": None}
+        # The approximate cost of an Egyptian recipe always reaches the answer,
+        # even if the writer dropped it.
+        text = egypt_store.ensure_cost_lines(text, state["recipes"], state["request"].language)
+        text = textfix.fix_answer(text, state["request"].language)
+        return {"answer": _with_egypt_note(note, text), "fallback": None, "egypt_note": note}
     except Exception as exc:
-        log.warning("response step failed, using the plain answer: %s", type(exc).__name__)
+        # Log the real error (quota, overload, key...) so it can be diagnosed,
+        # while the user still gets the plain answer.
+        log.warning(
+            "response step failed, using the plain answer: %s: %s",
+            type(exc).__name__, exc,
+        )
         return {
-            "answer": verifier.fallback_answer(
-                state["request"],
-                state["recipes"],
-                state["shopping"],
-                saved_exclusions=state.get("saved_exclusions"),
-                memory_event=state.get("memory_event"),
-                reason="llm_error",
+            "answer": _with_egypt_note(
+                note,
+                verifier.fallback_answer(
+                    state["request"],
+                    state["recipes"],
+                    state["shopping"],
+                    saved_exclusions=state.get("saved_exclusions"),
+                    memory_event=state.get("memory_event"),
+                    reason="llm_error",
+                ),
             ),
             "fallback": "llm_error",
+            "egypt_note": note,
         }
 
 
@@ -230,13 +358,16 @@ def check_node(state: GraphState) -> dict:
     if blocking:
         log.warning("answer check failed (%s): using the plain answer", blocking)
         return {
-            "answer": verifier.fallback_answer(
-                state["request"],
-                state["recipes"],
-                state["shopping"],
-                saved_exclusions=state.get("saved_exclusions"),
-                memory_event=state.get("memory_event"),
-                reason="check_failed",
+            "answer": _with_egypt_note(
+                state.get("egypt_note"),
+                verifier.fallback_answer(
+                    state["request"],
+                    state["recipes"],
+                    state["shopping"],
+                    saved_exclusions=state.get("saved_exclusions"),
+                    memory_event=state.get("memory_event"),
+                    reason="check_failed",
+                ),
             ),
             "fallback": "check_failed",
             "verifier_report": report,
@@ -247,6 +378,9 @@ def check_node(state: GraphState) -> dict:
 def after_memory(state: GraphState) -> str:
     req = state["request"]
     if not req.ingredients or _only_pantry(req.ingredients):
+        # No ingredients: the message may name a dish. Not when a memory action was just done.
+        if not req.ingredients and not state.get("memory_event") and not req.remember:
+            return "dish"
         return "clarify"
     if req.meals and req.meals >= 2:
         return "plan"
@@ -266,6 +400,7 @@ def build_graph():
     graph.add_node("memory", memory_node)
     graph.add_node("search", search_node)
     graph.add_node("plan", plan_node)
+    graph.add_node("dish", dish_node)
     graph.add_node("substitute", substitute_node)
     graph.add_node("verify", verify_node)
     graph.add_node("clarify", clarify_node)
@@ -275,7 +410,11 @@ def build_graph():
     graph.add_edge(START, "parse")
     graph.add_edge("parse", "memory")
     graph.add_conditional_edges(
-        "memory", after_memory, {"search": "search", "plan": "plan", "clarify": "clarify"}
+        "memory", after_memory,
+        {"search": "search", "plan": "plan", "clarify": "clarify", "dish": "dish"},
+    )
+    graph.add_conditional_edges(
+        "dish", after_dish, {"verify": "verify", "clarify": "clarify", "end": END}
     )
     graph.add_conditional_edges(
         "search", after_search, {"search": "search", "substitute": "substitute"}
@@ -302,7 +441,10 @@ def _cacheable(out: dict) -> bool:
 
 def answer(text: str, user_id: str = "default", use_cache: bool = True) -> str:
     """Final answer for a message. A repeated request is served from the cache (no LLM call)."""
-    exclusions = memory.get_exclusions(user_id)
+    try:
+        exclusions = memory.get_exclusions(user_id)
+    except memory.MemoryReadError:
+        exclusions, use_cache = [], False  # never serve or store a cached answer blind
     if use_cache:
         hit = cache.get(text, exclusions)
         if hit:

@@ -1,8 +1,15 @@
 """Plain-Python tools: ingredient matching, shopping list, nutrition, recipe lookup,
 allergy filtering and substitution candidates."""
+import logging
 import re
 
+from recipe_agent import egypt_store
+
+log = logging.getLogger(__name__)
+from recipe_agent.allergy import EXTRA_ENGLISH_TERMS
+from recipe_agent.price_range import label_text, make_range, range_text
 from recipe_agent.retriever import get_recipe, search
+from recipe_agent.utils import fahrenheit_to_celsius
 
 # Assumed to be available in any kitchen, so they are never reported as missing.
 PANTRY = {
@@ -26,6 +33,19 @@ _PROCESSED = {
     "butter", "cream", "milk", "cheese", "flour", "sugar", "vinegar",
     "dressing", "seasoning", "extract", "mix", "instant", "cider",
 }
+
+
+# Two-word foods that are NOT the plain ingredient: "peanut butter" is not "butter",
+# "coconut milk" is not "milk", "sweet potato" is not "potato", "bell pepper" is not "pepper".
+_COMPOUND_FOODS = [
+    ("peanut", "butter"), ("almond", "butter"), ("cocoa", "butter"), ("apple", "butter"),
+    ("cashew", "butter"), ("coconut", "milk"), ("coconut", "cream"), ("almond", "milk"),
+    ("soy", "milk"), ("oat", "milk"), ("rice", "milk"), ("sweet", "potato"),
+    ("bell", "pepper"), ("chili", "pepper"), ("chile", "pepper"), ("cayenne", "pepper"),
+    ("red", "pepper"), ("green", "pepper"), ("jalapeno", "pepper"), ("hot", "pepper"),
+    ("sour", "cream"), ("ice", "cream"), ("cream", "cheese"), ("rice", "vinegar"),
+    ("coconut", "oil"), ("peanut", "oil"), ("sesame", "oil"), ("water", "chestnut"),
+]
 
 
 def _stem(token: str) -> str:
@@ -54,6 +74,17 @@ def _words(text) -> frozenset:
 
 
 _PANTRY = {normalize(p) for p in PANTRY}
+_COMPOUNDS = [frozenset(_stem(w) for w in c) for c in _COMPOUND_FOODS]
+_SPLIT_LIST = re.compile(r"\s*(?:,|/|&|\band\b|\bor\b)\s*")
+
+
+def _is_pantry(ingredient: str) -> bool:
+    """True if the ingredient is a pantry item, or a list of pantry items
+    such as 'salt and pepper' or 'salt & freshly ground black pepper'."""
+    if normalize(ingredient) in _PANTRY:
+        return True
+    parts = [p for p in _SPLIT_LIST.split(str(ingredient).lower()) if p.strip()]
+    return len(parts) > 1 and all(normalize(p) in _PANTRY for p in parts)
 
 
 def _group(*words) -> frozenset:
@@ -104,6 +135,17 @@ ALLERGEN_GROUPS = {
     "sesame": _group("sesame", "tahini", "hummus", "halva", "halvah"),
 }
 
+for _key, _words_ in EXTRA_ENGLISH_TERMS.items():
+    _extra = _group(*_words_)
+    ALLERGEN_GROUPS[_key] = ALLERGEN_GROUPS[_key] | _extra
+    if _key == "dairy":
+        for _alias in ("milk", "lactose"):
+            ALLERGEN_GROUPS[_alias] = ALLERGEN_GROUPS[_alias] | _extra
+    if _key == "wheat":
+        ALLERGEN_GROUPS["gluten"] = ALLERGEN_GROUPS["gluten"] | _extra
+    if _key == "peanut":
+        ALLERGEN_GROUPS["nut"] = ALLERGEN_GROUPS["nut"] | _extra
+
 # Multi-word forms that the word lists cannot catch (matched on the raw lowercase text).
 _HALF_AND_HALF = re.compile(r"half[\s-]*(?:and|&)[\s-]*half")
 ALLERGEN_PHRASES = {
@@ -150,6 +192,10 @@ def _matches(user: frozenset, ing: frozenset) -> bool:
         return False
     if user == ing:
         return True
+    for compound in _COMPOUNDS:
+        # one side is the compound food, the other side only shares part of it
+        if (compound <= user) != (compound <= ing) and (user & compound) and (ing & compound):
+            return False
     if user < ing:
         return not ((ing - user) & _PROCESSED)
     if ing < user:
@@ -163,7 +209,7 @@ def compare_ingredients(user_ingredients, recipe_ingredients, assume_pantry: boo
     have, missing = [], []
     for ing in recipe_ingredients:
         norm = normalize(ing)
-        if assume_pantry and norm in _PANTRY:
+        if assume_pantry and _is_pantry(ing):
             continue
         if any(_matches(u, norm) for u in user):
             have.append(ing)
@@ -197,6 +243,80 @@ def shopping_list(missing_lists) -> list:
     return out
 
 
+def _egypt_lines(recipe_id) -> dict:
+    """name (Arabic or English) -> priced line of an Egyptian recipe."""
+    e = egypt_store.get_recipe(recipe_id)
+    out = {}
+    for ar, en, line in zip(e["ingredients"], e["ingredients_en"], e["cost"]["lines"]):
+        out.setdefault(ar, line)
+        if en:
+            out.setdefault(en, line)
+    return out
+
+
+def priced_shopping(recipes, lang: str = "ar") -> list:
+    """Shopping list with an approximate EGP price next to each item.
+
+    Items with the same name (ignoring "ال" and a section prefix like "للصلصة:") are merged across
+    recipes and their prices added. Prices come from the recipe's own cost lines (the quantity the
+    recipe needs, at the price map's price). Egyptian recipes only: other recipes have no prices, so
+    their items are listed by name. An item whose price is unknown says so; it is never guessed,
+    and the total only counts the priced items and says that.
+    """
+    ar = lang == "ar"
+    merged, order, plain, plain_seen = {}, [], [], set()
+    for r in recipes:
+        lines = _egypt_lines(r["recipe_id"]) if egypt_store.is_egypt_id(r["recipe_id"]) else None
+        for name in r.get("missing", []):
+            if lines is None or name not in lines:
+                key = normalize(name) or frozenset({str(name).lower()})
+                if key not in plain_seen:
+                    plain_seen.add(key)
+                    plain.append(str(name))
+                continue
+            line = lines[name]
+            clean = name.split(":", 1)[-1].strip() or name
+            key = tuple(sorted(egypt_store._name_tokens(clean)))
+            item = merged.get(key)
+            if item is None:
+                item = merged[key] = {"name": clean, "amounts": [], "cost": 0.0, "priced": True, "parts": []}
+                order.append(key)
+            if line.get("amount_text") and line["amount_text"] not in item["amounts"]:
+                item["amounts"].append(line["amount_text"])
+            if line.get("cost_egp") is None:
+                item["priced"] = False
+            else:
+                item["cost"] += line["cost_egp"]
+                item["parts"].append({"cost": line["cost_egp"], "source": line.get("price_source"),
+                                      "reliability": line.get("price_reliability"), "price_date": line.get("price_date")})
+    out, total, unpriced, parts = [], 0.0, 0, []
+    for key in order:
+        it = merged[key]
+        amount = f" ({' + '.join(it['amounts'])})" if it["amounts"] else ""
+        if it["priced"]:
+            total += it["cost"]
+            parts += it["parts"]
+            guess = any(p["source"] == "estimated" for p in it["parts"])
+            price = (f"{it['cost']:.2f} جنيه تقريبًا" + (" (تقديري)" if guess else "")) if ar else (
+                f"about {it['cost']:.2f} EGP" + (" (estimated)" if guess else ""))
+        else:
+            unpriced += 1
+            price = "السعر غير متاح" if ar else "price not available"
+        out.append(f"{it['name']}{amount} - {price}" if ar else f"{it['name']}{amount}: {price}")
+    out += plain
+    if order and total > 0:
+        note = ""
+        if unpriced:
+            note = " (من غير الأصناف اللي ملهاش سعر)" if ar else " (not counting items without a price)"
+        rng = make_range(parts)
+        if rng:
+            shown = f"{range_text(rng['low'], rng['high'], lang)} ({label_text(rng, lang)})"
+        else:
+            shown = f"{total:.2f} جنيه" if ar else f"{total:.2f} EGP"
+        out.append(f"الإجمالي التقريبي: {shown}{note}" if ar else f"Approximate total: {shown}{note}")
+    return out
+
+
 def _used_count(user_ingredients, recipe_ingredients) -> int:
     """How many of the USER's ingredients does this recipe actually use?"""
     user = [normalize(u) for u in user_ingredients]
@@ -204,9 +324,19 @@ def _used_count(user_ingredients, recipe_ingredients) -> int:
     return sum(1 for u in user if any(_matches(u, i) for i in ings))
 
 
-def get_instructions(recipe_id) -> list:
-    """The recipe's steps, as plain strings."""
-    return [str(s) for s in get_recipe(recipe_id)["instructions"]]
+def get_full_recipe(recipe_id) -> dict:
+    """The stored recipe (Food.com via the retriever, or a curated Egyptian one)."""
+    if egypt_store.is_egypt_id(recipe_id):
+        return egypt_store.get_recipe(recipe_id)
+    return get_recipe(recipe_id)
+
+
+def get_instructions(recipe_id, lang: str = "en") -> list:
+    """The recipe's steps, as plain strings. Fahrenheit is shown Celsius-first even when
+    the stored data was prepared before the ingest conversion ran."""
+    if egypt_store.is_egypt_id(recipe_id):
+        return egypt_store.instructions(recipe_id, lang)
+    return [fahrenheit_to_celsius(str(s)) for s in get_recipe(recipe_id)["instructions"]]
 
 
 def _is_excluded(
@@ -408,14 +538,46 @@ def substitute_candidates(missing_item, user_ingredients, exclude=None) -> list:
     return out
 
 
+INTL_MAX_DISTANCE = 0.5   # cosine distance; farther than this is not "the same dish", so nothing is shown
+
+
+def find_international_by_name(query: str, max_minutes=None, exclude=None, top_k: int = 3,
+                               max_distance: float = INTL_MAX_DISTANCE) -> list:
+    """International recipes close to a dish NAME (used only when no Egyptian recipe has that name).
+
+    Real recipes from the local index only, never invented. Allergies are enforced; recipes farther than
+    max_distance are dropped. Same shape as find_recipes() with nothing "have" (no ingredients given)."""
+    if not query:
+        return []
+    out = []
+    for hit in search(query, n_results=15, max_minutes=max_minutes):
+        if hit["distance"] is not None and hit["distance"] > max_distance:
+            continue
+        recipe = get_recipe(hit["recipe_id"])
+        ings = list(recipe["ingredients"])
+        if _is_excluded(recipe["name"], ings, exclude, [str(s) for s in recipe["instructions"]], check_soup=True):
+            continue
+        cmp = compare_ingredients([], ings)
+        out.append({"recipe_id": hit["recipe_id"], "name": recipe["name"], "category": recipe["category"],
+                    "total_minutes": hit["total_minutes"], "servings": int(recipe["servings"]),
+                    "nutrition": nutrition_per_serving(recipe), "used": 0, "have": cmp["have"],
+                    "missing": cmp["missing"], "coverage": cmp["coverage"], "distance": hit["distance"]})
+        if len(out) >= top_k:
+            break
+    return out
+
+
 def find_recipes(
-    ingredients, max_minutes=None, exclude=None, top_k: int = 5, candidates: int = 40
+    ingredients, max_minutes=None, exclude=None, top_k: int = 5, candidates: int = 40,
+    lang: str = "en",
 ) -> list:
     """Search the index, compare ingredients, and rank recipes.
 
     Ranking: uses the most of the user's ingredients first, then fewest missing items,
     then highest coverage, then closest semantic match.
     Recipes containing an excluded ingredient (or its allergen family) are dropped.
+    The curated Egyptian recipes (egypt_store) are searched too and merged into the
+    same ranking; they carry an approximate EGP cost (cost_text).
     """
     query = "Ingredients: " + ", ".join(ingredients)
     min_used = min(2, len(ingredients))
@@ -445,5 +607,16 @@ def find_recipes(
                 "distance": hit["distance"],
             }
         )
-    results.sort(key=lambda r: (-r["used"], len(r["missing"]), -r["coverage"], r["distance"]))
+    try:
+        results += egypt_store.find(
+            ingredients, max_minutes=max_minutes, exclude=exclude, top_k=top_k, lang=lang
+        )
+    except Exception:  # the English index still answers if the Egyptian data is missing
+        log.exception("Egyptian recipe search skipped")
+    results.sort(
+        key=lambda r: (
+            -r["used"], len(r["missing"]), -r["coverage"],
+            r["distance"] if r["distance"] is not None else 0.5,
+        )
+    )
     return results[:top_k]

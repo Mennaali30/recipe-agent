@@ -200,10 +200,57 @@ src/recipe_agent/
   verifier.py    allergy re-check, answer check, plain fallback answer
   cache.py       answer cache
   evaluation.py  evaluation code
+  services/      Phase 4: deterministic services (units, pantry, cost, shopping, production, budget)
+  db/            Phase 4: SQLAlchemy models and engine (SQLite by default)
 app/gradio_app.py                chat UI
 notebooks/run_in_colab.ipynb     the Colab steps above
 examples/answers_cache.json      saved answers for the UI examples
 ```
+
+### International recipe index (optional)
+
+`chroma_db/` and `data/processed/` are in `.gitignore`: they are large and are built from the Kaggle dataset, so every machine builds its own. Without them the API still works with the Egyptian recipes only (`/recipes/search` answers `"international_available": false`). Run these from the repo root, with the requirements installed:
+
+1. `python -c "import kagglehub; print(kagglehub.dataset_download('irkaal/foodcom-recipes-and-reviews'))"` (may ask for a Kaggle login; prints a folder).
+2. `python src/recipe_agent/ingest.py --raw-dir <that folder>` writes `data/processed/recipes.parquet` (about 19.5k recipes).
+3. `python -c "import sys; sys.path.insert(0,'src'); from recipe_agent.retriever import build_index; print(build_index())"` writes `chroma_db/`. The first run downloads the embedding model (and torch); on CPU it takes minutes (not measured on every machine). No Gemini key is needed for these steps.
+
+To share one index, zip `chroma_db/` and `data/processed/recipes.parquet` and unzip them in the same place on the other machine.
+
+## Phase 4: deterministic services (no LLM, no network)
+
+The numbers layer that the agents will call later. Everything here is plain Python: costs, quantities, stock, profit. An LLM never does the arithmetic.
+
+- `services/units.py`: unit conversions (g, kg, ml, l, tbsp, tsp, cup, piece, clove, head, can, pinch; Arabic amount text too). Household units use the ingredient's row in the price map (grams per cup, per piece, density), so a cup of rice and a cup of flour differ. Reuses `egypt_parse` and `egypt_cost`.
+- `services/costing.py`: recipe cost and cost per serving, plus extra expenses (packaging, gas...). For the 150 curated recipes it gives the same numbers as `egypt_cost` (tested).
+- `services/pantry.py` + `db/`: per-user pantry with SQLAlchemy. Add, use, adjust, discard, expiry, low stock, and a transaction log. SQLite by default (`sqlite:///matbakhak.db`); set `RECIPE_AGENT_DB_URL` for PostgreSQL (for example `postgresql+psycopg://user:pass@host/db`, plus `pip install "psycopg[binary]"`).
+- `services/shopping.py`: merges duplicate ingredients, subtracts the pantry, groups by category, estimates the total.
+- `services/production.py`: N meals of a recipe: scaling, missing quantities, cost per meal, revenue, gross profit and margin when a selling price is given.
+- `services/budget.py`: budget check for a list of recipes (optionally only what is not in the pantry).
+
+Rules the code follows:
+
+- Every quantity and price is `verified` (exact metric quantity, or a sourced WFP / current web price), `estimated` (household unit, density, or a rough placeholder price) or `unknown`.
+- A price that is not in the price map stays `None`. It is never guessed. Totals then cover the priced lines only and say `complete = False`.
+- Profit and margin are only given when the whole cost is known (otherwise they would look better than they are). The budget check says `cannot_tell` when prices are missing, and `over_budget` only when the known part already exceeds the budget.
+- A recipe without servings cannot be scaled or costed per serving.
+- Unit mismatches are not forced: pantry stock in grams is not subtracted from a need counted in pieces; the item says so.
+
+```python
+from recipe_agent.db import init_db, make_engine, make_session_factory
+from recipe_agent.services import PantryService, plan_production, recipe_from_fifi, ExtraExpense
+from recipe_agent.egypt_store import load_store
+
+engine = make_engine(); init_db(engine)
+pantry = PantryService(make_session_factory(engine)())
+pantry.add_item("waad", "أرز", 1, "kg")
+recipe = recipe_from_fifi(next(iter(load_store()["entries"].values())),
+                          extra_expenses=[ExtraExpense(name="box", amount_egp=2, basis="per_meal")])
+plan = plan_production(recipe, 20, selling_price_per_meal=70, stock=pantry.stock_map("waad"))
+print(plan.cost_per_meal_egp, plan.margin_pct, plan.shopping.estimated_total_egp)
+```
+
+More detail: `docs/phase4-services.md`. Tests: `python -m pytest -q` (offline).
 
 ## Evaluation
 
@@ -301,6 +348,41 @@ df_int = ev.eval_intent()                 # about 18 LLM calls, waits 13 s betwe
 - a dataset with ingredient quantities and units;
 - a login or per-session id for the chat UI.
 
+## Matbakhak AI backend: run, API, tests, status
+
+The app also has a FastAPI backend (login, pantry, recipes, cost, shopping, budget, meal plans, Business Mode, chat) for a UI to call.
+Full API reference: `docs/api.md`. Interactive docs when it runs: `/docs`.
+
+Run (needs `pip install -r requirements.txt`):
+
+```bash
+export RECIPE_REQUIRE_LOGIN=1
+export RECIPE_AUTH_SECRET=change-me        # tokens survive restarts only if this is set
+export RECIPE_DEV_MAIL=1                   # development: reset/verify links are returned, not emailed
+python -m uvicorn recipe_agent.api:get_app --factory --app-dir src --port 8000
+```
+
+On Windows PowerShell use `$env:RECIPE_REQUIRE_LOGIN="1"` instead of `export`.
+Real emails: set `RECIPE_SMTP_HOST`, `RECIPE_SMTP_PORT`, `RECIPE_SMTP_USER`, `RECIPE_SMTP_PASSWORD`, `RECIPE_SMTP_FROM`, `RECIPE_APP_URL` (see `docs/api.md`). Never commit them.
+`/chat` needs `GOOGLE_API_KEY`; every other endpoint works without it.
+
+Tests (offline, no network, no Gemini): `python -m pytest -q`. The full run takes a few minutes (499 tests at the time of writing).
+
+Done:
+- Accounts by email and password, password reset, optional email confirmation.
+- Pantry, recipe search and detail, cost, unit conversion, shopping list, budget check.
+- Meal plans with budget, allergies, replan and suggestions when recipes are short.
+- Business Mode: production plan, menu pricing with margin and suggested price, break-even.
+- The chat answers meal-plan requests with the planner (same plans as `/meal-plans`).
+- One error format: `{"error": {"code", "message"}}`.
+
+Not done yet:
+- Saved shopping lists and saved Business menus.
+- Recipe filters (cheap, healthy, diet).
+- PostgreSQL, a real SMTP provider and live Gemini were not tested by us. The server was started with real uvicorn and the main endpoints answered (and the UI developer ran a full flow against it).
+- 44 ingredient lines have no price and 36 price groups are estimates; prices are shown as ranges with a label.
+- The UI.
+
 ## License
 
 See the `LICENSE` file.
@@ -316,3 +398,22 @@ Gemini بتاعك في Colab Secrets باسم `GOOGLE_API_KEY`. الكوتا ا�
 
 أهم الحدود: الداتا من غير كميات ووحدات، وقوايم المكونات ممكن تبقى ناقصة، وفلتر الحساسية مش ضمان،
 فراجعي ملصقات المنتجات دايماً. التفاصيل في قسم Known limitations.
+
+## Phase 2: Egyptian data and EGP costs
+
+- `data/egypt/ingredient_price_map.csv`: EGP per kg per ingredient group (Arabic keywords). `price_source` is `wfp`, `current_web` (URL and date in the row) or `estimated` (rough placeholder, not sourced). Notes: `data/egypt/DATA_NOTES.txt`.
+- `src/recipe_agent/egypt_parse.py`: Arabic quantity to grams, time text to minutes, ingredient to price row.
+- `src/recipe_agent/egypt_cost.py`: `estimate_recipe_cost`, `format_cost`, `within_minutes`. Costs are always approximate. fifi's own `estimate.cost` is never used.
+- `scripts/fetch_fifi.py`: downloads the Egyptian recipes (collection != "world") from fifi.cooking. Credit fifi.cooking; the recipe text license is not stated, so ask the maintainers before any public release.
+- Tests: `pytest -q` (offline).
+
+## Phase 3: Egyptian recipes inside the app
+
+- `data/egypt/recipes/` + `data/egypt/curated.json`: 150 curated Egyptian recipes from fifi.cooking, 25 in each of 6 buckets (chicken, meat, soups, mahshi, breakfast, street food). Chosen with the cost pipeline: price coverage >= 0.6, known time, no near-duplicate titles; iconic dishes (koshari, molokhia, tameya, foul) added by hand. Files are trimmed to the fields the app uses (`scripts/curate_egypt.py` reproduces the set, needs internet).
+- `src/recipe_agent/egypt_store.py`: loads the set, matches the user's ingredients (English or Arabic) through the price-map ingredient groups plus name matching, and returns recipes in the same shape as the English index, merged in `tools.find_recipes`.
+- Allergy filter works on the Arabic data: word scans (Arabic + English fields) AND fifi's own allergen flags (`allergens.contains`, gluten/lactose status) as a cross-check; either one excludes. The verifier re-checks Egyptian recipes the same way.
+- The under-N-minutes filter uses the parsed prep+cook time; recipes with unknown time never match a time limit.
+- The answer shows the approximate EGP cost with its price kind (`cost_text`, from `egypt_cost.format_cost`); the response agent is told to copy it verbatim and `graph.respond_node` appends any cost line the writer dropped.
+- Egyptian steps are Arabic; English steps are used when the data has them (rare), otherwise the writer translates.
+- Parser fixes found while spot-checking costs: a bare count of whole chicken (دجاجة/فرخة) now counts whole birds (was priced as 250 g pieces), اثنان/واحد and Persian پ cups parse, مليلتر is no longer read as litres, and minced poultry/shrimp is no longer priced as minced beef.
+- No new dependencies; no internet needed at runtime (data ships in the repo). Tests: `pytest -q` (offline).
