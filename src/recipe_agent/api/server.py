@@ -373,6 +373,12 @@ def create_app(answer_fn=None, session_factory=None, memory=None, api_key: Optio
     return app
 
 
+# def get_app() -> FastAPI:
+#     """For `uvicorn recipe_agent.api:get_app --factory`."""
+#     return create_app()
+
 def get_app() -> FastAPI:
-    """For `uvicorn recipe_agent.api:get_app --factory`."""
-    return create_app()
+    """For `uvicorn recipe_agent.api:get_app --factory`. Everything is served under /api."""
+    root = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    root.mount("/api", create_app())
+    return root
