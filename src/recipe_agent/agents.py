@@ -4,6 +4,7 @@ import logging
 
 from recipe_agent import tools
 from recipe_agent.config import get_llm_chain
+from recipe_agent.llm_call import invoke_with_backoff
 from recipe_agent.schemas import MealPlan, SubstitutionPlan, UserRequest
 from recipe_agent.utils import message_text
 
@@ -57,7 +58,7 @@ def _clean_list(items) -> list:
 def parse_request(text: str, llm=None) -> UserRequest:
     """Intent agent: free text -> UserRequest (one LLM call)."""
     llm = llm or get_llm_chain(temperature=0, schema=UserRequest)
-    req = llm.invoke([("system", INTENT_PROMPT), ("human", text)])
+    req = invoke_with_backoff(llm, [("system", INTENT_PROMPT), ("human", text)])
     req.ingredients = _clean_list(req.ingredients)
     req.exclude_ingredients = _clean_list(req.exclude_ingredients)
     if req.max_minutes is not None and req.max_minutes <= 0:
@@ -123,8 +124,8 @@ def plan_substitutions(request: UserRequest, recipes: list, llm=None) -> list:
         return []
 
     llm = llm or get_llm_chain(temperature=0, schema=SubstitutionPlan)
-    plan = llm.invoke(
-        [("system", SUBSTITUTION_PROMPT), ("human", json.dumps(items, ensure_ascii=False))]
+    plan = invoke_with_backoff(
+        llm, [("system", SUBSTITUTION_PROMPT), ("human", json.dumps(items, ensure_ascii=False))]
     )
 
     result, seen = [], set()
@@ -212,11 +213,12 @@ def plan_meals(shortlist: list, n: int, llm=None):
             }
             for r in shortlist
         ]
-        plan = llm.invoke(
+        plan = invoke_with_backoff(
+            llm,
             [
                 ("system", PLAN_PROMPT),
                 ("human", json.dumps({"meals": n, "shortlist": items}, ensure_ascii=False)),
-            ]
+            ],
         )
         for rid in plan.recipe_ids:
             if rid in by_id and rid not in chosen:
@@ -224,7 +226,10 @@ def plan_meals(shortlist: list, n: int, llm=None):
             if len(chosen) == n:
                 break
     except Exception as exc:
-        log.warning("meal planner LLM step failed, using the simple choice: %s", type(exc).__name__)
+        log.warning(
+            "meal planner LLM step failed, using the simple choice: %s: %s",
+            type(exc).__name__, exc,
+        )
 
     from_llm = len(chosen)
     chosen = _pick_varied(shortlist, n, already=chosen)
@@ -237,6 +242,11 @@ RESPONSE_PROMPT = """You write the final answer of a recipe assistant, using ONL
 Rules:
 - Write the whole answer in the language given by request.language ("ar" = clear, simple Arabic;
   "en" = English).
+- Arabic style: short, friendly, simple sentences in the way an Egyptian cook would explain, with correct
+  standard spelling (for example لذيذة, سماق, غليتين). Do not open with a religious phrase or "I am able to",
+  and do not add comments about yourself. Never make up a word: if you are not sure of a word, keep the
+  English one in parentheses. Write a recipe name in ONE language, then the English name in parentheses at
+  the end, never mixed in the middle of an Arabic sentence.
 - Use only the data provided. Never add ingredients, quantities, times, steps or nutrition values.
 - For each recipe write: its name (when translating to Arabic keep the English name in parentheses),
   total time in minutes, servings, calories and protein per serving, what the user already has
@@ -267,9 +277,19 @@ Rules:
   (list them) were applied, and that the user can ask to forget them.
 - If "memory_event" is "saved", say the allergies were saved for next time. If it is "forgotten",
   say the saved allergies were cleared.
+- If "memory_event" is "memory_error", say the saved allergies could not be read, only the allergies
+  in this message were applied, and the user should double-check.
+- If a recipe's "total_minutes" is null, say its time is unknown. Never write 0 minutes.
+- If a recipe has "cost_text" (Egyptian recipes), copy it VERBATIM on its own line under that
+  recipe's info, numbers and words exactly as given. Never change it and never drop it.
+- Egyptian recipes already have Arabic names and steps and a "cost_text": keep the name as it is
+  (for English answers you may add a translation in parentheses). If the answer language is
+  English and the steps are Arabic, translate them faithfully like any other steps.
 - If "recipes" is empty, say no matching recipes were found and suggest adding more ingredients or
   allowing more time. Do not invent a recipe.
 - End with a combined shopping list if "shopping_list" is not empty.
+  Copy each shopping_list item exactly as given, including the price and the total line.
+  Never add, change or invent a price.
 - Finish with one short line saying that times and nutrition values come from the recipe dataset
   and are approximate.
 - Use short markdown: a heading per recipe and numbered steps. No long introductions."""
@@ -293,7 +313,7 @@ def write_answer(
         "plan": plan,
     }
     llm = get_llm_chain(temperature=0.3)
-    message = llm.invoke(
-        [("system", RESPONSE_PROMPT), ("human", json.dumps(payload, ensure_ascii=False))]
+    message = invoke_with_backoff(
+        llm, [("system", RESPONSE_PROMPT), ("human", json.dumps(payload, ensure_ascii=False))]
     )
     return message_text(message)
