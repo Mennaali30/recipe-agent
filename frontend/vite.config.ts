@@ -45,13 +45,12 @@ function contentSecurityPolicy(apiBaseUrl: string | undefined): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   // The FastAPI backend has no CORS middleware, so in development the browser talks to
-  // Vite only and Vite forwards /api/* to the backend (the /api prefix is removed).
+  // Vite only and Vite forwards /api/* to the backend (which serves everything under /api).
   const backendUrl = env.VITE_BACKEND_URL || 'http://localhost:8000'
   const apiProxy = {
     '/api': {
       target: backendUrl,
       changeOrigin: true,
-      rewrite: (path: string) => path.replace(/^\/api/, ''),
     },
   }
 
