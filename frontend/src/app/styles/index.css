@@ -1,0 +1,335 @@
+@import 'tailwindcss';
+
+/* Fonts are self-hosted (no request to Google at runtime). */
+@import '@fontsource/reem-kufi/500.css';
+@import '@fontsource/reem-kufi/600.css';
+@import '@fontsource/reem-kufi/700.css';
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+@import '@fontsource/ibm-plex-sans-arabic/700.css';
+
+/* `dark:` follows data-theme on <html>, which ThemeSync keeps in line with the saved preference. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ---------------------------------------------------------------------------
+   Design tokens (approved identity: calm saffron + tomato + mint on warm cream).
+   Raw values live in CSS variables so the dark theme only swaps variables.
+   --------------------------------------------------------------------------- */
+:root {
+  --mk-bg: #faf5ec;
+  --mk-surface: #ffffff;
+  --mk-surface-2: #f4ede0;
+  --mk-fg: #2b2117;
+  --mk-muted: #6f604f;
+  --mk-line: #e8ddca;
+
+  --mk-primary: #c9922b;
+  --mk-on-primary: #2b2117;
+  --mk-secondary: #c25a41;
+  --mk-tertiary: #3d957a;
+
+  --mk-ok: #2f8a5e;
+  --mk-warn: #bf7e17;
+  --mk-bad: #c2452f;
+
+  /* text-only shades (WCAG AA 4.5:1 on white and surface-2); fills keep the colours above */
+  --mk-primary-ink: #8f6212;
+  --mk-secondary-ink: #a84a34;
+  --mk-tertiary-ink: #2b735d;
+  --mk-ok-ink: #277550;
+  --mk-warn-ink: #8f5d0e;
+  --mk-bad-ink: #ad3d29;
+
+  /* how much of the page colour covers the background photo */
+  --mk-veil: 68%;
+  /* photo brightness: page background and hero */
+  --mk-photo-dim: 0.7;
+  --mk-hero-dim: 0.78;
+
+  --mk-shadow: 0 1px 2px rgb(60 40 10 / 0.06), 0 10px 30px -10px rgb(60 40 10 / 0.18);
+
+  /* chart series (validated with the dataviz skill: lightness band, chroma, CVD, contrast) */
+  --mk-chart-revenue: #1e9a72;
+  --mk-chart-cost: #b0482f;
+
+  /* fridge (pantry page) */
+  --mk-shell-a: #eceeef;
+  --mk-shell-b: #d3d8db;
+  --mk-in-a: #fbfdfe;
+  --mk-in-b: #e4eef3;
+  --mk-frost: #dcebf3;
+  --mk-glass: rgb(255 255 255 / 0.55);
+  --mk-led: rgb(255 255 255 / 0.95);
+  --mk-wood-a: #b98552;
+  --mk-wood-b: #8e5f35;
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --mk-bg: #15110d;
+  --mk-surface: #211a14;
+  --mk-surface-2: #2b231b;
+  --mk-fg: #f3e9da;
+  --mk-muted: #b3a28b;
+  --mk-line: #3b2f24;
+
+  --mk-primary: #e6b65c;
+  --mk-on-primary: #20170d;
+  --mk-secondary: #e27d62;
+  --mk-tertiary: #5dbf9c;
+
+  --mk-ok: #54c38a;
+  --mk-warn: #edb04a;
+  --mk-bad: #ee7058;
+
+  /* dark surfaces: the base colours already pass AA, so text uses them as they are */
+  --mk-primary-ink: var(--mk-primary);
+  --mk-secondary-ink: var(--mk-secondary);
+  --mk-tertiary-ink: var(--mk-tertiary);
+  --mk-ok-ink: var(--mk-ok);
+  --mk-warn-ink: var(--mk-warn);
+  --mk-bad-ink: var(--mk-bad);
+
+  /* calmer page photo in dark mode, so it doesn't compete with the hero photo above it */
+  --mk-veil: 90%;
+  --mk-photo-dim: 0.8;
+
+  --mk-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 34px -10px rgb(0 0 0 / 0.65);
+
+  --mk-chart-revenue: #30a07c;
+  --mk-chart-cost: #d95b43;
+
+  --mk-shell-a: #3a4045;
+  --mk-shell-b: #272c30;
+  --mk-in-a: #22313a;
+  --mk-in-b: #18232b;
+  --mk-frost: #2a3b47;
+  --mk-glass: rgb(190 225 245 / 0.12);
+  --mk-led: rgb(200 235 255 / 0.7);
+  --mk-wood-a: #7a5532;
+  --mk-wood-b: #553a22;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--mk-bg);
+  --color-surface: var(--mk-surface);
+  --color-surface-2: var(--mk-surface-2);
+  --color-fg: var(--mk-fg);
+  --color-muted: var(--mk-muted);
+  --color-line: var(--mk-line);
+  --color-primary: var(--mk-primary);
+  --color-on-primary: var(--mk-on-primary);
+  --color-secondary: var(--mk-secondary);
+  --color-tertiary: var(--mk-tertiary);
+  --color-ok: var(--mk-ok);
+  --color-warn: var(--mk-warn);
+  --color-bad: var(--mk-bad);
+  --color-primary-ink: var(--mk-primary-ink);
+  --color-secondary-ink: var(--mk-secondary-ink);
+  --color-tertiary-ink: var(--mk-tertiary-ink);
+  --color-ok-ink: var(--mk-ok-ink);
+  --color-warn-ink: var(--mk-warn-ink);
+  --color-bad-ink: var(--mk-bad-ink);
+
+  --shadow-soft: var(--mk-shadow);
+}
+
+@theme {
+  --font-display: 'Reem Kufi', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+
+  --radius-card: 1.5rem;
+  --radius-field: 0.75rem;
+
+  --animate-blink: blink 1s steps(2) infinite;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-kenburns: kenburns 10s ease-out both;
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes shimmer {
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes kenburns {
+    from {
+      scale: 1;
+    }
+    to {
+      scale: 1.07;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+   --------------------------------------------------------------------------- */
+@layer base {
+  html,
+  body {
+    /* the page is exactly the screen width on phones: nothing can make it pan sideways */
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    text-wrap: balance;
+    line-height: 1.25;
+  }
+  :focus-visible {
+    outline: 2px solid var(--mk-primary);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--mk-primary) 30%, transparent);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Shared utilities
+   --------------------------------------------------------------------------- */
+/* Frosted card without backdrop-filter: a live blur over the moving photo was redrawn on
+   every frame and made scrolling lag on laptops and phones. A denser fill looks the same. */
+@utility glass {
+  background: color-mix(in oklab, var(--mk-surface) 90%, transparent);
+  border: 1px solid color-mix(in oklab, var(--mk-line) 80%, transparent);
+  box-shadow: var(--mk-shadow);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fridge door swings open once when the pantry page opens. */
+@keyframes door-open {
+  from {
+    transform: perspective(1400px) rotateY(-55deg);
+  }
+  to {
+    transform: perspective(1400px) rotateY(-14deg);
+  }
+}
+@utility fridge-door {
+  transform-origin: left center;
+  transform: perspective(1400px) rotateY(-14deg);
+  animation: door-open 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Small menus opening: a short scale + fade from their corner. */
+@keyframes mk-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Logo steam: each wisp grows from its base, sways like real smoke, stretches as it rises
+   and fades at the top. Each one has its own duration/delay (Logo.tsx), so they never sync. */
+@keyframes mk-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(2.5px) scale(0.78, 0.55) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  38% {
+    transform: translateY(0) scale(1, 1) rotate(-5deg);
+  }
+  62% {
+    opacity: 0.95;
+    transform: translateY(-0.8px) scale(0.96, 1.05) rotate(4deg);
+  }
+  82% {
+    opacity: 0.55;
+    transform: translateY(-1.4px) scale(0.9, 1.08) rotate(-2deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.84, 1.1) rotate(0deg);
+  }
+}
+@utility steam-wisp {
+  transform-box: fill-box;
+  transform-origin: 40% 100%;
+  animation: mk-steam 3.4s cubic-bezier(0.45, 0.05, 0.35, 1) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Pizza loader: slices assemble one by one, then get "eaten" in the same order. */
+@utility pizza-spin {
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  animation: pizza-rotate 14s linear infinite;
+}
+@utility pizza-slice {
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  animation: pizza-slice 2.8s cubic-bezier(0.3, 0.7, 0.3, 1) infinite;
+  animation-delay: calc(var(--slice) * 0.17s);
+}
+@keyframes pizza-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pizza-slice {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) rotate(-25deg);
+  }
+  14% {
+    opacity: 1;
+    transform: scale(1.04) rotate(0);
+  }
+  20% {
+    transform: scale(1);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .pizza-slice {
+    animation: none !important;
+  }
+}

@@ -1,4 +1,25 @@
 # Exact versions the project was run with on Google Colab (Python 3.13).
+#
+# ---- Frontend (React app in frontend/) ----------------------------------------------
+# Not pip packages: they are installed with npm from frontend/package.json
+# (exact versions are pinned in frontend/package-lock.json). To install them:
+#   cd frontend && npm install
+# Main libraries:
+#   @fontsource/ibm-plex-sans-arabic 5.3.0
+#   @fontsource/reem-kufi 5.3.0
+#   @tanstack/react-query 5.108.4
+#   clsx 2.1.1
+#   lucide-react 1.86.0
+#   react 19.3.1
+#   react-dom 19.3.1
+#   react-error-boundary 6.1.6
+#   react-markdown 10.1.0
+#   react-router 8.5.3
+#   remark-gfm 4.0.1
+#   zustand 5.1.0
+# Dev tools (Vite, TypeScript, Vitest, ESLint, Tailwind...) are the devDependencies there.
+# ------------------------------------------------------------------------------------
+#
 langgraph==1.2.19
 langchain-core==1.8.4
 langchain-google-genai==4.5.2

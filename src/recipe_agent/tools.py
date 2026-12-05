@@ -549,8 +549,14 @@ def find_international_by_name(query: str, max_minutes=None, exclude=None, top_k
     max_distance are dropped. Same shape as find_recipes() with nothing "have" (no ingredients given)."""
     if not query:
         return []
+    
     out = []
-    for hit in search(query, n_results=15, max_minutes=max_minutes):
+    try:
+        hits = search(query, n_results=15, max_minutes=max_minutes)
+    except Exception:
+        log.exception("international dish lookup unavailable")
+        return []
+    for hit in hits:
         if hit["distance"] is not None and hit["distance"] > max_distance:
             continue
         recipe = get_recipe(hit["recipe_id"])
@@ -581,8 +587,14 @@ def find_recipes(
     """
     query = "Ingredients: " + ", ".join(ingredients)
     min_used = min(2, len(ingredients))
+    
     results = []
-    for hit in search(query, n_results=candidates, max_minutes=max_minutes):
+    try:
+        hits = search(query, n_results=candidates, max_minutes=max_minutes)
+    except Exception:  # no international index yet: Egyptian recipes only
+        log.exception("international recipe search unavailable")
+        hits = []
+    for hit in hits:
         recipe = get_recipe(hit["recipe_id"])
         recipe_ings = list(recipe["ingredients"])
         steps = [str(s) for s in recipe["instructions"]]

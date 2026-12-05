@@ -1,0 +1,51 @@
+import { Link } from 'react-router'
+import { Menu } from 'lucide-react'
+import { IconButton, Logo } from '@/components/ui'
+import { useScrolled } from '@/hooks'
+import { ThemeToggle } from '@/features/theme'
+import { cn } from '@/lib/cn'
+import { PageTitle } from './PageTitle'
+import { QuickAsk } from './QuickAsk'
+
+/**
+ * The top bar, three columns with the logo in the exact centre:
+ * - start: where you are (page icon, name, one line) on desktop; the menu button on phones
+ * - centre: the logo, steam rising from the pot
+ * - end: "اسأل مطبخك" (Ctrl+K) and the light/dark switch (account and log out live in the sidebar)
+ * It condenses once you scroll.
+ */
+export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
+  const scrolled = useScrolled(24)
+
+  return (
+    <header
+      className={cn(
+        'sticky top-4 z-20 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 rounded-card px-3 glass transition-[padding,box-shadow] duration-300',
+        scrolled ? 'py-1.5 shadow-[0_14px_40px_-18px_rgb(0_0_0/.45)]' : 'py-2.5',
+      )}
+    >
+      <div className="flex min-w-0 items-center">
+        <IconButton label="افتح القايمة" onClick={onOpenMenu} className="lg:hidden">
+          <Menu />
+        </IconButton>
+        <span className="hidden min-w-0 lg:block">
+          <PageTitle compact={scrolled} />
+        </span>
+      </div>
+
+      <Link
+        to="/"
+        aria-label="مطبخك، الرئيسية"
+        className="justify-self-center rounded-xl transition hover:opacity-95"
+      >
+        {/* the full logo (mark, name, tagline) on every screen size, phones included */}
+        <Logo animated compact={scrolled} />
+      </Link>
+
+      <div className="flex items-center justify-end gap-2">
+        <QuickAsk />
+        <ThemeToggle />
+      </div>
+    </header>
+  )
+}
