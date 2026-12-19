@@ -18,6 +18,6 @@ RUN pip install -r requirements.txt
 
 COPY . .
 
-EXPOSE 8000
-CMD ["python", "-m", "uvicorn", "recipe_agent.api:get_app", "--factory", \
-     "--app-dir", "src", "--host", "0.0.0.0", "--port", "8000"]
+EXPOSE 8080
+
+CMD ["sh", "-c", "python -m uvicorn recipe_agent.api:get_app --factory --app-dir src --host 0.0.0.0 --port ${PORT:-8080}"]
